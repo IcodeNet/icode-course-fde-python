@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "No lost updates, and an audit trail of every change",
+  "description": "Put a version number on every job with SQLAlchemy's version_id_col, so two managers moving the same job at once cannot overwrite each other, and record every change in the same transaction as the change itself.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement move_job, job_history and history, then run the tests, the two managers at once among them."
+}

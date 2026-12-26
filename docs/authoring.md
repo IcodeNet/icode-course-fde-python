@@ -58,8 +58,17 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `56` | 5.4 | Testing the service in memory with httpx.ASGITransport |
 | `58` | 5.5 | Structured logs, a request id and health checks |
 | `59` | 5.6 | Recap: what we learned (Module 5) |
+| `60` | 6.1 | Job records in SQLite with SQLAlchemy 2 |
+| `61` | 6.2 | Migrations with Alembic: the schema as versioned scripts |
+| `62` | 6.3 | The service on its database, with a readiness check that asks it |
+| `63` | 6.4 | Safe to repeat: idempotency keys kept in the database |
+| `64` | 6.5 | Statuses and permissions: a job's life, and who may move it |
+| `65` | 6.6 | No lost updates, and an audit trail of every change |
+| `66` | 6.7 | The daily summary in the hotel's time zone |
+| `67` | 6.8 | Delivery: a pre-flight check, a CI workflow and a handover note |
+| `69` | 6.9 | Recap: what we learned (Module 6) |
 
-The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`, `21`, `23`, `25`–`28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`, `51`, `53`, `55`, `57`) leave room for a step added later in the right place. Module 6 takes the block `60`–`69`.
+The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`, `21`, `23`, `25`–`28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`, `51`, `53`, `55`, `57`, `68`) leave room for a step added later in the right place. Module 6 fills its block, `60`–`69`, so a step added to it later takes `68`.
 
 ## Plan the course
 

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "The daily summary in the hotel's time zone",
+  "description": "Store every time in UTC and show it in Europe/London with zoneinfo: a hotel day from 06:00 to 06:00, which has 23 or 25 hours when the clocks change, with what was reported, finished and left open.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement hotel_day, in_hotel_time, daily_summary and summary, then run the tests."
+}

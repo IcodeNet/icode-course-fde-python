@@ -128,7 +128,7 @@ def test_the_keys_are_compared_with_compare_digest_as_bytes(monkeypatch):
     monkeypatch.setattr(main.secrets, "compare_digest", spy)
     right, wrong = calls(("GET", "/jobs/job-0001", None), ("GET", "/jobs/job-0001", None, "a-wrong-key"))
     assert (right.status_code, wrong.status_code) == (404, 401)
-    assert seen == [(bytes, bytes), (bytes, bytes)]
+    assert seen == [(bytes, bytes), (bytes, bytes)], "call secrets.compare_digest on bytes, as the docstring says"
 
 
 def test_a_header_byte_that_is_not_ascii_is_refused_not_a_crash():

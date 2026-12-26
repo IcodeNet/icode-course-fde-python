@@ -9,7 +9,7 @@
       "title": "Python",
       "language": "Python",
       "runtime": "python",
-      "description": "Python 3.12 or later with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov, tenacity, FastAPI, uvicorn and structlog, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
+      "description": "Python 3.12 or later with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy, aiosqlite, Alembic and PyYAML, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
       "setup": "setup:python",
       "doctor": "doctor:python",
       "requires": {
@@ -248,6 +248,75 @@
           "title": "Recap: what we learned",
           "steps": [
             "59"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-06-capstone",
+      "title": "Module 6 · Capstone (advanced): the acme-hotels maintenance log",
+      "exercises": [
+        {
+          "id": "job-records-sqlalchemy",
+          "title": "Job records in SQLite with SQLAlchemy 2",
+          "steps": [
+            "60"
+          ]
+        },
+        {
+          "id": "alembic-migrations",
+          "title": "Migrations with Alembic: the schema as versioned scripts",
+          "steps": [
+            "61"
+          ]
+        },
+        {
+          "id": "service-on-database",
+          "title": "The service on its database, with a readiness check that asks it",
+          "steps": [
+            "62"
+          ]
+        },
+        {
+          "id": "idempotency-keys-stored",
+          "title": "Safe to repeat: idempotency keys kept in the database",
+          "steps": [
+            "63"
+          ]
+        },
+        {
+          "id": "statuses-permissions",
+          "title": "Statuses and permissions: a job's life, and who may move it",
+          "steps": [
+            "64"
+          ]
+        },
+        {
+          "id": "no-lost-updates-audit",
+          "title": "No lost updates, and an audit trail of every change",
+          "steps": [
+            "65"
+          ]
+        },
+        {
+          "id": "daily-summary-time-zone",
+          "title": "The daily summary in the hotel's time zone",
+          "steps": [
+            "66"
+          ]
+        },
+        {
+          "id": "delivery-ci-handover",
+          "title": "Delivery: a pre-flight check, a CI workflow and a handover note",
+          "steps": [
+            "67"
+          ]
+        },
+        {
+          "id": "module-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "69"
           ]
         }
       ]

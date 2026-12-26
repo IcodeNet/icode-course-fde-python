@@ -117,13 +117,13 @@ def test_uv_init_inside_another_project_joins_it_unless_told_not_to(tmp_path, fl
     assert ("[tool.uv.workspace]" in (tmp_path / "pyproject.toml").read_text(encoding="utf-8")) is joins
 
 
-# Module 5: rota.py, the Module 4 client that the service steps are given, is the same everywhere.
+# Modules 5 and 6: rota.py, the Module 4 client that the service steps are given, is the same everywhere.
 
 GIVEN_ROTA = sorted(path.name for path in EXERCISES.iterdir() if (path / "solution" / "rota.py").exists())
 
 
 def test_the_service_steps_are_given_rota_py():
-    assert GIVEN_ROTA == ["52", "54", "56", "58"]
+    assert GIVEN_ROTA == ["52", "54", "56", "58", "62", "63", "64", "65", "66", "67"]
 
 
 @pytest.mark.parametrize("step", GIVEN_ROTA)
@@ -131,3 +131,63 @@ def test_rota_py_is_the_same_in_the_starter_the_solution_and_every_step(step):
     first = (EXERCISES / GIVEN_ROTA[0] / "solution" / "rota.py").read_text(encoding="utf-8")
     for variant in ("problem", "solution"):
         assert (EXERCISES / step / variant / "rota.py").read_text(encoding="utf-8") == first, f"{step}/{variant}"
+
+
+# Module 6: the files every capstone step is given are the same everywhere, and every step's migrations build the
+# tables its models describe.
+
+CAPSTONE = ["60", "61", "62", "63", "64", "65", "66", "67"]
+MIGRATED = [step for step in CAPSTONE if (EXERCISES / step / "solution" / "alembic.ini").exists()]
+
+
+@pytest.mark.parametrize(
+    ("name", "steps"),
+    [
+        ("web.py", CAPSTONE),
+        ("alembic.ini", MIGRATED),
+        ("migrations/env.py", MIGRATED),
+        ("migrations/script.py.mako", MIGRATED),
+    ],
+)
+def test_the_given_capstone_files_are_the_same_in_every_step(name, steps):
+    first = (EXERCISES / steps[0] / "solution" / name).read_text(encoding="utf-8")
+    for step in steps:
+        for variant in ("problem", "solution"):
+            assert (EXERCISES / step / variant / name).read_text(encoding="utf-8") == first, f"{step}/{variant}/{name}"
+
+
+def test_a_migration_never_changes_once_a_later_step_has_it():
+    # A database that has run a migration never runs it again, so its file stays as it is in every later step.
+    seen = {}
+    for step in MIGRATED:
+        for path in sorted((EXERCISES / step / "solution" / "migrations" / "versions").glob("*.py")):
+            seen.setdefault(path.name, path.read_text(encoding="utf-8"))
+            assert path.read_text(encoding="utf-8") == seen[path.name], f"{step}: {path.name}"
+            if step != "61":
+                problem = EXERCISES / step / "problem" / "migrations" / "versions" / path.name
+                assert problem.read_text(encoding="utf-8") == seen[path.name], f"{step}/problem: {path.name}"
+
+
+MIGRATION_CHECK = """
+import asyncio, sys
+import main
+url = sys.argv[1]
+main.migrate(url)
+assert asyncio.run(main.drift(url)) == [], "the migrations and the models differ"
+main.migrate(url, to="base")
+main.migrate(url)
+assert asyncio.run(main.drift(url)) == [], "the migrations do not go back and forward cleanly"
+"""
+
+
+@pytest.mark.parametrize("step", MIGRATED)
+def test_each_steps_migrations_build_the_tables_its_models_describe(step, tmp_path):
+    url = f"sqlite+aiosqlite:///{tmp_path / 'check.db'}"
+    result = subprocess.run(
+        [sys.executable, "-c", MIGRATION_CHECK, url],
+        cwd=EXERCISES / step / "solution",
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr

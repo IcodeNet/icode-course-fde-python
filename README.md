@@ -6,7 +6,7 @@ AI engineers spend most of their time on ordinary software: reading a customer's
 
 **Who it is for:** people who know basic Python (variables, functions, lists, dictionaries, loops and `if`) and can use a terminal and git at a basic level. No AI knowledge is needed.
 
-**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/), [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), [httpx](https://www.python-httpx.org/), [Hypothesis](https://hypothesis.readthedocs.io/), [pytest-cov](https://pytest-cov.readthedocs.io/), [tenacity](https://tenacity.readthedocs.io/en/latest/), [FastAPI](https://fastapi.tiangolo.com/), [uvicorn](https://uvicorn.dev/) and [structlog](https://www.structlog.org/en/stable/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
+**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/), [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), [httpx](https://www.python-httpx.org/), [Hypothesis](https://hypothesis.readthedocs.io/), [pytest-cov](https://pytest-cov.readthedocs.io/), [tenacity](https://tenacity.readthedocs.io/en/latest/), [FastAPI](https://fastapi.tiangolo.com/), [uvicorn](https://uvicorn.dev/), [structlog](https://www.structlog.org/en/stable/), [SQLAlchemy](https://docs.sqlalchemy.org/en/21/) with [aiosqlite](https://aiosqlite.omnilib.dev/en/stable/) and greenlet, [Alembic](https://alembic.sqlalchemy.org/en/latest/), tzdata and [PyYAML](https://pyyaml.org/wiki/PyYAMLDocumentation)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
 
 Every lesson connects a concept, the theory with links to official sources, check questions with explained answers, and a coding task with tests, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop), the course engine. The reviewed plan of the whole course is [`docs/course-plan.md`](docs/course-plan.md).
 
@@ -42,9 +42,17 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 5.4 | Testing the service in memory with httpx.ASGITransport | ASGI, what the transport does and does not run, `raise_app_exceptions`, smoke tests | Your own tests of the whole service, and the duty manager's queue, catching seven planted bugs | Written |
 | 5.5 | Structured logs, a request id and health checks | structlog, context variables, middleware, what never to log, liveness and readiness | One JSON line per request, tied by an id the caller sees, and `/health` and `/ready` | Written |
 | 5.6 | Recap | What Module 5 solved | | Written |
-| – | Module 6 · Capstone (advanced) | The acme-hotels maintenance log, a service for a customer | | Planned |
+| 6.1 | Job records in SQLite with SQLAlchemy 2 | Typed table classes, an async engine on aiosqlite, sessions, transactions, rules the database enforces, times in UTC | Jobs that outlive the process, saved all together or not at all | Written |
+| 6.2 | Migrations with Alembic: the schema as versioned scripts | Alembic's async template, upgrade and downgrade, `alembic upgrade head`, a check that migrations and models agree | The first migration, and the drift check the CI runs | Written |
+| 6.3 | The service on its database, with a readiness check that asks it | A session per request from a dependency, test databases through overrides, 503 Service Unavailable, `/ready` from the database | Module 5's API, unchanged, on SQLite, ready only when its database is | Written |
+| 6.4 | Safe to repeat: idempotency keys kept in the database | A unique index, insert first and look second, a fingerprint of the report, 422 for a reused key | One job for a report sent five times at once | Written |
+| 6.5 | Statuses and permissions: a job's life, and who may move it | Set statuses, 409 Conflict for a wrong move, a key per role, 403 Forbidden | Staff and the duty manager, each allowed their own moves | Written |
+| 6.6 | No lost updates, and an audit trail of every change | Optimistic locking with `version_id_col`, `StaleDataError`, one transaction for a change and its record | Two managers at once, one told to read again, and every change in a history | Written |
+| 6.7 | The daily summary in the hotel's time zone | UTC in the database, `zoneinfo`, a day of 23 or 25 hours, one clock reading that is two moments | What each hotel day reported, finished and left open | Written |
+| 6.8 | Delivery: a pre-flight check, a CI workflow and a handover note | `python main.py check`, GitHub Actions with a coverage floor, a handover that tests keep in step with the code | A service the customer's team can run and take over | Written |
+| 6.9 | Recap | What Module 6 solved, and where course 2 picks it up | | Written |
 
-The # column is the step number that the workshop shows: the module, a dot, and the step's place in the module. Planned modules get their numbers when they are written.
+The # column is the step number that the workshop shows: the module, a dot, and the step's place in the module.
 
 ## Where this course fits
 
@@ -66,7 +74,7 @@ Later on the path, [LangChain and LangGraph](https://github.com/IcodeNet/langcha
 - **Python 3.12 or later**, from [python.org](https://www.python.org/downloads/).
 - **Node.js 22.13 or later**, with npm. You write Python; Node.js runs Icode Workshop.
 - **Git.**
-- **The internet once in step 1.1**, for `uv add`. The tests never need it.
+- **The internet once in step 1.1**, for `uv add`, and once in step 6.8, for `uv lock`. The tests never need it.
 
 ## Start
 
@@ -107,7 +115,7 @@ From `course/`:
 | Command | What it does |
 |---|---|
 | `npm run help` | A set-up tutorial in the terminal: shows what is done, explains each step and gives the next command. It changes nothing |
-| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov, tenacity, FastAPI, uvicorn and structlog |
+| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy, aiosqlite, greenlet, Alembic, tzdata and PyYAML |
 | `npm run doctor` | Checks the engine, Node.js, Python, the packages and the uv, ruff and mypy commands |
 | `npm start` | Starts the workshop |
 | `npm run validate` | Checks the course structure and the check questions |
@@ -119,7 +127,7 @@ From the repository root, with the course's environment active:
 
 | Command | What it does |
 |---|---|
-| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic, pydantic-settings, httpx, Hypothesis, coverage, tenacity, FastAPI, Starlette and uvicorn behave as the lessons say |
+| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic, pydantic-settings, httpx, Hypothesis, coverage, tenacity, FastAPI, Starlette, uvicorn, SQLAlchemy, SQLite, Alembic, zoneinfo, PyYAML and coverage behave as the lessons say |
 | `ruff check .` and `ruff format --check .` | Lint and layout checks of every starter and solution. Step 1.2's starter breaks the rules on purpose, so it is excluded |
 
 ## Continuous integration

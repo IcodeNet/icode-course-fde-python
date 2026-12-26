@@ -34,7 +34,7 @@ A key made inside the loop is a new key on each attempt, which the rota system h
 - **409 Conflict:** a request with this key is still being handled. The first attempt is still at work, so wait and try again; with a key, it is safe.
 - **422 Unprocessable Content:** this key belongs to a different request, with another body. That is a bug in our code, such as a key reused for another job, and is never retried.
 
-**What the service can and cannot promise.** With the key, the rota system calls out at most one engineer for each call-out, however many attempts reach it. Our side may still end with an error, after the last attempt or at the deadline, when the engineer has in fact been called. The error says that we do not know, which is true. The capstone, Module 6 (planned), uses the same idea from the other side: its service accepts an idempotency key, so two staff reporting the same leak make one job.
+**What the service can and cannot promise.** With the key, the rota system calls out at most one engineer for each call-out, however many attempts reach it. Our side may still end with an error, after the last attempt or at the deadline, when the engineer has in fact been called. The error says that we do not know, which is true. The capstone uses the same idea from the other side: its service accepts an idempotency key, so two staff reporting the same leak make one job (step 6.4).
 
 ## Check questions
 

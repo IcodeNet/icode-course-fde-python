@@ -1,0 +1,185 @@
+"""Job records in SQLite, through SQLAlchemy 2 in async mode: the jobs outlive the process that made them.
+
+Everything here is synthetic: acme-hotels is an invented hotel group. Run it with `python main.py`, which makes
+maintenance.db in this folder, records two reports, and reads them back in a second engine, as a restart would.
+"""
+
+import asyncio
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+from sqlalchemy import CheckConstraint, DateTime, Dialect, String, event, select
+from sqlalchemy.engine.interfaces import DBAPIConnection
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.pool import ConnectionPoolEntry
+from sqlalchemy.types import TypeDecorator
+
+from web import JOB_ID, Report, Urgency
+
+# Where the jobs live when you run this file: a SQLite file in this folder. "sqlite+aiosqlite" names the database
+# (SQLite) and the driver that talks to it without blocking the event loop (aiosqlite).
+DATABASE_URL = "sqlite+aiosqlite:///maintenance.db"
+# A job's life, from the report to the finished work. Step 6.5 puts the moves between them to work.
+Status = Literal["reported", "assigned", "in_progress", "done"]
+STATUSES: tuple[Status, ...] = ("reported", "assigned", "in_progress", "done")
+URGENCIES = ("low", "normal", "urgent")
+
+
+class UTCDateTime(TypeDecorator[datetime]):
+    """A moment in time, stored in UTC. SQLite has no type for a moment with its time zone, so SQLAlchemy's DateTime
+    gives back a naive datetime (one with no tzinfo) even when an aware one went in. This type refuses a naive
+    datetime on the way in, stores the time in UTC, and gives it back marked as UTC."""
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            raise ValueError("a time stored in the database must carry its time zone")
+        return value.astimezone(UTC).replace(tzinfo=None)
+
+    def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        return None if value is None else value.replace(tzinfo=UTC)
+
+
+class Base(DeclarativeBase):
+    """The base of every table class. Base.metadata holds the description of every table."""
+
+
+def one_of(column: str, values: Sequence[str]) -> CheckConstraint:
+    """A rule the database itself enforces: `column` holds one of `values`, and nothing else."""
+    allowed = ", ".join(f"'{value}'" for value in values)
+    return CheckConstraint(f"{column} IN ({allowed})", name=f"{column}_is_known")
+
+
+class JobRecord(Base):
+    """One row of the jobs table. Mapped[...] gives each column its Python type, which mypy checks."""
+
+    __tablename__ = "jobs"
+    # sqlite_autoincrement: a job's number is never used again, even if the newest job were deleted.
+    __table_args__ = (one_of("urgency", URGENCIES), one_of("status", STATUSES), {"sqlite_autoincrement": True})
+
+    number: Mapped[int] = mapped_column(primary_key=True)
+    room: Mapped[str] = mapped_column(String(3))
+    issue: Mapped[str] = mapped_column(String(200))
+    urgency: Mapped[str] = mapped_column(String(6))
+    guest_in_room: Mapped[bool]
+    status: Mapped[str] = mapped_column(String(11), default="reported")
+    reported_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Job(BaseModel):
+    """A job as the service shows it (step 5.1): its id, its status and the report's fields."""
+
+    id: str = Field(pattern=JOB_ID, examples=["job-0001"])
+    status: Status = "reported"
+    room: str
+    issue: str
+    urgency: Urgency
+    guest_in_room: bool
+
+
+def job_id(number: int) -> str:
+    """The id that callers see for job number `number`: job-0001 for 1, job-10000 for 10000."""
+    return f"job-{number:04d}"
+
+
+def job_number(job_id: str) -> int:
+    """The number in a job id that matches JOB_ID: 1 for job-0001."""
+    return int(job_id.removeprefix("job-"))
+
+
+def as_job(record: JobRecord) -> Job:
+    """The Job that callers see, from a row of the jobs table."""
+    return Job.model_validate(
+        {
+            "id": job_id(record.number),
+            "status": record.status,
+            "room": record.room,
+            "issue": record.issue,
+            "urgency": record.urgency,
+            "guest_in_room": record.guest_in_room,
+        }
+    )
+
+
+def switch_on_foreign_keys(connection: DBAPIConnection, record: ConnectionPoolEntry) -> None:
+    """SQLite checks foreign keys (a column that must name a row of another table) only when each connection asks."""
+    cursor = connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
+def make_engine(url: str = DATABASE_URL) -> AsyncEngine:
+    """An async engine for `url`, whose every new connection runs switch_on_foreign_keys.
+
+    Use create_async_engine, then sqlalchemy.event.listen on engine.sync_engine for the "connect" event: the
+    listener runs on the driver's own connection, so it is a plain function, not async.
+    """
+    raise NotImplementedError("Not implemented: make_engine")
+
+
+def make_sessions(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
+    """A factory of sessions on `engine`, with expire_on_commit=False.
+
+    By default a commit expires every object the session holds, so reading job.room afterwards loads it again. In
+    async mode that load cannot happen silently, and raises MissingGreenlet; with expire_on_commit=False the values
+    read before the commit stay usable.
+    """
+    raise NotImplementedError("Not implemented: make_sessions")
+
+
+async def create_tables(engine: AsyncEngine) -> None:
+    """Make every table in Base.metadata that does not exist yet. The tests use it on a new, empty database; step 6.2
+    makes the tables with migrations instead. create_all is a plain function, so it runs through run_sync."""
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
+
+
+async def add_jobs(session: AsyncSession, reports: Sequence[Report], now: datetime) -> list[Job]:
+    """Record each report as a new job, reported at `now`, all in one transaction: every job is saved, or none.
+
+    Inside `async with session.begin():`, add one JobRecord per report and flush, which sends the inserts and gives
+    each record its number; the block commits when it ends, and rolls back if anything in it raises. Return the jobs
+    in the order of the reports.
+    """
+    raise NotImplementedError("Not implemented: add_jobs")
+
+
+async def find_job(session: AsyncSession, job_id: str) -> Job | None:
+    """The job with this id, or None. session.get looks a row up by its primary key, here its number."""
+    raise NotImplementedError("Not implemented: find_job")
+
+
+async def open_jobs(session: AsyncSession) -> list[Job]:
+    """Every job whose status is not "done", oldest first: by number, since numbers only go up."""
+    raise NotImplementedError("Not implemented: open_jobs")
+
+
+async def demo() -> None:
+    now = datetime.now(UTC)
+    reports: list[Any] = [
+        {"room": "214", "issue": "leaking tap in the bathroom", "urgency": "urgent", "guest_in_room": True},
+        {"room": "312", "issue": "wardrobe door off its hinge", "urgency": "low"},
+    ]
+    engine = make_engine()
+    await create_tables(engine)
+    async with make_sessions(engine)() as session:
+        made = await add_jobs(session, [Report.model_validate(report) for report in reports], now)
+    await engine.dispose()
+    print("recorded:", ", ".join(job.id for job in made))
+    # A second engine on the same file, as the service would have after a restart.
+    engine = make_engine()
+    async with make_sessions(engine)() as session:
+        for job in await open_jobs(session):
+            print(job.model_dump_json())
+    await engine.dispose()
+
+
+if __name__ == "__main__":
+    asyncio.run(demo())

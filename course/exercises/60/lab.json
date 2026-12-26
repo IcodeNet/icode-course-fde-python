@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Job records in SQLite with SQLAlchemy 2",
+  "description": "Keep the jobs in a SQLite file through SQLAlchemy 2 in async mode: typed table classes with Mapped, an async engine on aiosqlite, sessions, one transaction for every job or none, and rules the database itself enforces.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement make_engine, make_sessions, add_jobs, find_job and open_jobs, then run the tests and python main.py twice."
+}

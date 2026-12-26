@@ -10,7 +10,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 
 - **The problem.** The maintenance code is a set of Python functions, and the tablet app, the front desk and the duty manager's screen are other programs on other computers.
 - **Our approach.** A FastAPI app from a factory, `create_app()`: `POST /reports` validates the body with Module 2's `Report` and answers **201 Created** with the job and a `Location` header; `GET /jobs/{job_id}` answers the job or **404 Not Found** with words that never repeat the id. FastAPI writes the OpenAPI description, with the field rules in it, and the `/docs` page from it.
-- **In production?** Yes. Teams publish the OpenAPI description with each release and generate clients from it, and add a version to the path, such as `/v1/reports`, before the first outside caller depends on it. The jobs live in a database, which Module 6 (planned) adds.
+- **In production?** Yes. Teams publish the OpenAPI description with each release and generate clients from it, and add a version to the path, such as `/v1/reports`, before the first outside caller depends on it. The jobs live in a database, which Module 6 adds.
 
 ### 5.2 · Dependencies: settings, the rota client and an API-key check
 
@@ -88,4 +88,4 @@ explanation: >-
 - [OpenAPI specification](https://spec.openapis.org/oas/latest.html)
 - [OWASP API Security Top 10](https://owasp.org/API-Security/)
 
-**Next:** Module 6 (planned), the capstone, turns this service into the acme-hotels maintenance log: jobs in a database, set statuses, an idempotency key on every new job, permissions and an audit trail.
+**Next:** Module 6, the capstone, turns this service into the acme-hotels maintenance log: jobs in a database, set statuses, an idempotency key on every new job, permissions and an audit trail.

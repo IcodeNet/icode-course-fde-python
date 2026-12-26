@@ -34,7 +34,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 
 - **The problem.** A call-out whose answer is lost cannot be retried without risking a second engineer, and cannot be left without risking none.
 - **Our approach.** One idempotency key, a random UUID made before the first attempt, sent in the `Idempotency-Key` header with every attempt; without a key, a POST is retried only when it never left. 409 Conflict means "still working", and 422 Unprocessable Content means a key reused for another call-out, which is never retried.
-- **In production?** Yes, when the other system supports keys, which the two teams agree on. A service that accepts keys keeps them for a set time, such as a day, and Module 6 (planned) builds that side for the maintenance log's jobs.
+- **In production?** Yes, when the other system supports keys, which the two teams agree on. A service that accepts keys keeps them for a set time, such as a day, and step 6.4 builds that side for the maintenance log's jobs.
 
 ## Check questions
 
