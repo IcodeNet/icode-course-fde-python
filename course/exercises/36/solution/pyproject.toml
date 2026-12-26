@@ -1,0 +1,3 @@
+# The settings for running mypy on this step: `mypy main.py`.
+[tool.mypy]
+strict = true

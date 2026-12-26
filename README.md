@@ -6,7 +6,7 @@ AI engineers spend most of their time on ordinary software: reading a customer's
 
 **Who it is for:** people who know basic Python (variables, functions, lists, dictionaries, loops and `if`) and can use a terminal and git at a basic level. No AI knowledge is needed.
 
-**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/) and [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
+**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/), [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), [httpx](https://www.python-httpx.org/), [Hypothesis](https://hypothesis.readthedocs.io/) and [pytest-cov](https://pytest-cov.readthedocs.io/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
 
 Every lesson connects a concept, the theory with links to official sources, check questions with explained answers, and a coding task with tests, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop), the course engine. The reviewed plan of the whole course is [`docs/course-plan.md`](docs/course-plan.md).
 
@@ -25,7 +25,11 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 2.2 | Custom validators and safe error messages | Before and after validators, `PydanticCustomError`, errors that never repeat the input | The service's answer: a job, or a 422 that names each field and problem in plain words | Written |
 | 2.3 | Settings and secrets from the environment | pydantic-settings, `.env` that git ignores, `SecretStr`, failing at start-up | Settings for the rota system, with a key that never prints and a clear stop when it is missing | Written |
 | 2.4 | Recap | What Module 2 solved | | Written |
-| – | Module 3 · Tested code | pytest, fakes with httpx.MockTransport, Hypothesis, coverage | | Planned |
+| 3.1 | Your own tests: fixtures and parametrised cases | Fixtures, `parametrize`, checking the whole answer, tests that catch planted bugs | Tests of the report code from Module 2, and the duty manager's queue order | Written |
+| 3.2 | A fake rota system with httpx.MockTransport | A fake behind the real client, what each call sends, timeouts and error answers on demand | A call to the staff rota system, tested with no network, where every failure is one clear error | Written |
+| 3.3 | Property-based tests with Hypothesis | Properties, strategies, shrinking, Unicode categories | Properties that find an issue no one can see, and the rule that refuses it | Written |
+| 3.4 | What coverage proves, and what it does not | pytest-cov, line and branch coverage, a function that is 100% covered and wrong | Who is on shift across midnight, with tests at every edge | Written |
+| 3.5 | Recap | What Module 3 solved | | Written |
 | – | Module 4 · Talking to other systems | httpx timeouts, async, rate limits, retries, idempotency | | Planned |
 | – | Module 5 · Serving it | FastAPI, an API-key check, safe errors, in-memory tests, structlog | | Planned |
 | – | Module 6 · Capstone (advanced) | The acme-hotels maintenance log, a service for a customer | | Planned |
@@ -93,7 +97,7 @@ From `course/`:
 | Command | What it does |
 |---|---|
 | `npm run help` | A set-up tutorial in the terminal: shows what is done, explains each step and gives the next command. It changes nothing |
-| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff, mypy, Pydantic and pydantic-settings |
+| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis and pytest-cov |
 | `npm run doctor` | Checks the engine, Node.js, Python, the packages and the uv, ruff and mypy commands |
 | `npm start` | Starts the workshop |
 | `npm run validate` | Checks the course structure and the check questions |
@@ -105,7 +109,7 @@ From the repository root, with the course's environment active:
 
 | Command | What it does |
 |---|---|
-| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic and pydantic-settings behave as the lessons say |
+| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic, pydantic-settings, httpx, Hypothesis and coverage behave as the lessons say |
 | `ruff check .` and `ruff format --check .` | Lint and layout checks of every starter and solution. Step 1.2's starter breaks the rules on purpose, so it is excluded |
 
 ## Continuous integration

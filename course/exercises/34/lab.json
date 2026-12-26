@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Property-based tests with Hypothesis",
+  "description": "Let Hypothesis generate hundreds of inputs against rules that must always hold. It finds an edge case that the example tests of Module 2 miss: an issue of three characters that no one can see.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement visible_characters, then write the three properties in test_properties.py until they catch every planted bug."
+}

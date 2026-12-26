@@ -8,7 +8,7 @@ An AI engineer spends most of the day on ordinary software: reading a customer's
 
 **Who it is for.** You know basic Python: variables, functions, lists, dictionaries, loops and `if`. You can use a terminal and git at a basic level. You need no AI knowledge.
 
-**How it runs.** Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group. Every room, report and member of staff is made up. Each lesson runs on your own computer, offline and at no cost: `npm run setup` installs Python's test runner (pytest) and the three tools that Module 1 uses (uv, ruff and mypy) into the course's own Python environment, so you install nothing else by hand.
+**How it runs.** Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group. Every room, report and member of staff is made up. Each lesson runs on your own computer, offline and at no cost: `npm run setup` installs Python's test runner (pytest) and the three tools that Module 1 uses (uv, ruff and mypy) and the libraries of the later lessons, such as Pydantic and Hypothesis, into the course's own Python environment, so you install nothing else by hand.
 
 ```text
 Module 0   start here: the goal, the terms, and a script that breaks
@@ -20,7 +20,7 @@ Module 5   serving it: a FastAPI service, an API-key check, safe errors, logs an
 Module 6   capstone (advanced): the acme-hotels maintenance log, a service for a customer
 ```
 
-Modules 0 and 1 are written. Modules 2 to 6 are planned, in the order above: each one starts with what the module before it leaves unsolved.
+Modules 0 to 3 are written. Modules 4 to 6 are planned, in the order above: each one starts with what the module before it leaves unsolved.
 
 **New to Icode Workshop?** Watch how it works before you go on: the [short video](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-90s.mp4) (1 minute 24 seconds) or the [full tour](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-3min.mp4) (3 minutes 20 seconds). Both show how to read a lesson, run the tests, reset your code and compare it with the solution. They are filmed in another iCode course, so the lessons look different and the buttons are the same. The voice is AI-generated, and [captions](https://github.com/IcodeNet/Icode-workshop/tree/main/docs/video) are available.
 

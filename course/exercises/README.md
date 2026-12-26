@@ -26,7 +26,7 @@ Most of an AI engineer's work is ordinary software: reading a customer's data, c
 
 Later on the path, [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents that use tools.
 
-**Before you start:** you need basic Python, and Python 3.12 or later from [python.org](https://www.python.org/downloads/) (`python3 --version` checks it). `npm run setup` installs pytest, uv, ruff and mypy into the course's own environment, and `npm run doctor` checks them. Step 0.1, **Start here**, explains everything in full.
+**Before you start:** you need basic Python, and Python 3.12 or later from [python.org](https://www.python.org/downloads/) (`python3 --version` checks it). `npm run setup` installs pytest, uv, ruff, mypy and the libraries the lessons use into the course's own environment, and `npm run doctor` checks them. Step 0.1, **Start here**, explains everything in full.
 
 **Not sure what is set up?** Run `npm run help` in the `course` folder. It shows what is done, explains each step and gives the next command. It changes nothing.
 
