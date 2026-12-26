@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A FastAPI service: a report in, a job out",
+  "description": "Serve the maintenance code over HTTP with FastAPI: POST a report and get 201 Created with the new job, read a job back or get 404 Not Found, with Module 2's model validating every body and an OpenAPI description generated from the code.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement create_app with its two endpoints, then run the tests and open the service's /docs page."
+}

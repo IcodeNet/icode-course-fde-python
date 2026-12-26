@@ -7,6 +7,7 @@ requires-python = ">=3.12"
 # Exact versions: every learner and CI run the same releases. requirements.lock pins the transitive packages too.
 # `npm run setup` installs them into course/.venv, so the learner installs nothing else by hand.
 dependencies = [
+  "fastapi==0.168.5",
   "httpx==0.29.0",
   "hypothesis==6.179.0",
   "mypy==2.5.0",
@@ -15,8 +16,10 @@ dependencies = [
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "ruff==0.17.8",
+  "structlog==26.1.0",
   "tenacity==9.2.1",
   "uv==0.14.0",
+  "uvicorn==0.58.0",
 ]
 
 [tool.pytest.ini_options]
@@ -35,8 +38,8 @@ extend-exclude = ["course/.icode", "course/.workshop", "course/.venv", "course/e
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-# Each lesson's tests import the lesson's own main.py.
-known-first-party = ["main"]
+# Each lesson's tests import the lesson's own main.py, and the Module 5 lessons import their own rota.py.
+known-first-party = ["main", "rota"]
 
 [tool.ruff.lint.per-file-ignores]
 # A starter imports what its solution needs, before the learner writes the code that uses it.

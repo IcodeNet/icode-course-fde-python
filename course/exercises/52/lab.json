@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Dependencies: settings, the rota client and an API-key check",
+  "description": "Give every endpoint its settings, its store and Module 4's rota client as FastAPI dependencies, refuse a caller without the service's key with 401 Unauthorized, compared with secrets.compare_digest, and answer a rota failure with 503 Service Unavailable.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement require_api_key and on_shift, then run the tests and try the Authorize button on /docs."
+}

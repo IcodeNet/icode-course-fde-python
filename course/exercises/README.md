@@ -26,7 +26,7 @@ Most of an AI engineer's work is ordinary software: reading a customer's data, c
 
 Later on the path, [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents that use tools.
 
-**What is ready:** Modules 0 to 4 are written, from the opening to talking to other systems (timeouts, async calls, rate limits, retries and idempotency keys). Modules 5 and 6 are planned.
+**What is ready:** Modules 0 to 5 are written, from the opening to serving the maintenance code as a FastAPI service (an API-key check, safe errors, in-memory tests, logs and health checks). Module 6, the capstone, is planned.
 
 **Before you start:** you need basic Python, and Python 3.12 or later from [python.org](https://www.python.org/downloads/) (`python3 --version` checks it). `npm run setup` installs pytest, uv, ruff, mypy and the libraries the lessons use into the course's own environment, and `npm run doctor` checks them. Step 0.1, **Start here**, explains everything in full.
 

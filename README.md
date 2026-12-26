@@ -6,7 +6,7 @@ AI engineers spend most of their time on ordinary software: reading a customer's
 
 **Who it is for:** people who know basic Python (variables, functions, lists, dictionaries, loops and `if`) and can use a terminal and git at a basic level. No AI knowledge is needed.
 
-**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/), [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), [httpx](https://www.python-httpx.org/), [Hypothesis](https://hypothesis.readthedocs.io/), [pytest-cov](https://pytest-cov.readthedocs.io/) and [tenacity](https://tenacity.readthedocs.io/en/latest/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
+**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/), [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), [httpx](https://www.python-httpx.org/), [Hypothesis](https://hypothesis.readthedocs.io/), [pytest-cov](https://pytest-cov.readthedocs.io/), [tenacity](https://tenacity.readthedocs.io/en/latest/), [FastAPI](https://fastapi.tiangolo.com/), [uvicorn](https://uvicorn.dev/) and [structlog](https://www.structlog.org/en/stable/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
 
 Every lesson connects a concept, the theory with links to official sources, check questions with explained answers, and a coding task with tests, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop), the course engine. The reviewed plan of the whole course is [`docs/course-plan.md`](docs/course-plan.md).
 
@@ -36,7 +36,12 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 4.4 | Retries with tenacity: back-off, jitter, Retry-After and a deadline | Which failures to retry, exponential back-off with full jitter, `Retry-After`, one deadline | A rota call that survives failures that pass, and gives up with the real reason | Written |
 | 4.5 | Safe to repeat: a POST retried with an idempotency key | Idempotency keys, 409 Conflict, 422 Unprocessable Content, requests that never left | A call-out that a lost answer never turns into a second engineer | Written |
 | 4.6 | Recap | What Module 4 solved | | Written |
-| – | Module 5 · Serving it | FastAPI, an API-key check, safe errors, in-memory tests, structlog | | Planned |
+| 5.1 | A FastAPI service: a report in, a job out | Endpoints from Pydantic models, 201 Created and 404 Not Found, the OpenAPI description, an app factory | The maintenance service: a report in, a job out, with its own `/docs` page | Written |
+| 5.2 | Dependencies: settings, the rota client and an API-key check | `Depends`, the lifespan, `dependency_overrides`, `secrets.compare_digest` on bytes, 401 Unauthorized | Every endpoint behind one key check, and who is on shift from Module 4's rota client | Written |
+| 5.3 | Safe error replies and a limit on the request body | Exception handlers, why `hide_input_in_errors` is not enough, a safe 500, `max_body_size` and 413 Content Too Large | Error answers that never repeat the input or show the inside of the service | Written |
+| 5.4 | Testing the service in memory with httpx.ASGITransport | ASGI, what the transport does and does not run, `raise_app_exceptions`, smoke tests | Your own tests of the whole service, and the duty manager's queue, catching seven planted bugs | Written |
+| 5.5 | Structured logs, a request id and health checks | structlog, context variables, middleware, what never to log, liveness and readiness | One JSON line per request, tied by an id the caller sees, and `/health` and `/ready` | Written |
+| 5.6 | Recap | What Module 5 solved | | Written |
 | – | Module 6 · Capstone (advanced) | The acme-hotels maintenance log, a service for a customer | | Planned |
 
 The # column is the step number that the workshop shows: the module, a dot, and the step's place in the module. Planned modules get their numbers when they are written.
@@ -102,7 +107,7 @@ From `course/`:
 | Command | What it does |
 |---|---|
 | `npm run help` | A set-up tutorial in the terminal: shows what is done, explains each step and gives the next command. It changes nothing |
-| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov and tenacity |
+| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov, tenacity, FastAPI, uvicorn and structlog |
 | `npm run doctor` | Checks the engine, Node.js, Python, the packages and the uv, ruff and mypy commands |
 | `npm start` | Starts the workshop |
 | `npm run validate` | Checks the course structure and the check questions |
@@ -114,7 +119,7 @@ From the repository root, with the course's environment active:
 
 | Command | What it does |
 |---|---|
-| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic, pydantic-settings, httpx, Hypothesis, coverage and tenacity behave as the lessons say |
+| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic, pydantic-settings, httpx, Hypothesis, coverage, tenacity, FastAPI, Starlette and uvicorn behave as the lessons say |
 | `ruff check .` and `ruff format --check .` | Lint and layout checks of every starter and solution. Step 1.2's starter breaks the rules on purpose, so it is excluded |
 
 ## Continuous integration

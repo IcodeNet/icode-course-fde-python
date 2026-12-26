@@ -52,8 +52,14 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `46` | 4.4 | Retries with tenacity: back-off, jitter, Retry-After and a deadline |
 | `48` | 4.5 | Safe to repeat: a POST retried with an idempotency key |
 | `49` | 4.6 | Recap: what we learned (Module 4) |
+| `50` | 5.1 | A FastAPI service: a report in, a job out |
+| `52` | 5.2 | Dependencies: settings, the rota client and an API-key check |
+| `54` | 5.3 | Safe error replies and a limit on the request body |
+| `56` | 5.4 | Testing the service in memory with httpx.ASGITransport |
+| `58` | 5.5 | Structured logs, a request id and health checks |
+| `59` | 5.6 | Recap: what we learned (Module 5) |
 
-The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`, `21`, `23`, `25`–`28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`) leave room for a step added later in the right place. Modules 5 and 6 take the blocks `50`–`59` and `60`–`69`.
+The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`, `21`, `23`, `25`–`28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`, `51`, `53`, `55`, `57`) leave room for a step added later in the right place. Module 6 takes the block `60`–`69`.
 
 ## Plan the course
 

@@ -115,3 +115,19 @@ def test_uv_init_inside_another_project_joins_it_unless_told_not_to(tmp_path, fl
     args = ["uv", "init", "--package", "--vcs", "none", "--author-from", "none", *flags, "step"]
     assert run(*args, cwd=tmp_path).returncode == 0
     assert ("[tool.uv.workspace]" in (tmp_path / "pyproject.toml").read_text(encoding="utf-8")) is joins
+
+
+# Module 5: rota.py, the Module 4 client that the service steps are given, is the same everywhere.
+
+GIVEN_ROTA = sorted(path.name for path in EXERCISES.iterdir() if (path / "solution" / "rota.py").exists())
+
+
+def test_the_service_steps_are_given_rota_py():
+    assert GIVEN_ROTA == ["52", "54", "56", "58"]
+
+
+@pytest.mark.parametrize("step", GIVEN_ROTA)
+def test_rota_py_is_the_same_in_the_starter_the_solution_and_every_step(step):
+    first = (EXERCISES / GIVEN_ROTA[0] / "solution" / "rota.py").read_text(encoding="utf-8")
+    for variant in ("problem", "solution"):
+        assert (EXERCISES / step / variant / "rota.py").read_text(encoding="utf-8") == first, f"{step}/{variant}"
