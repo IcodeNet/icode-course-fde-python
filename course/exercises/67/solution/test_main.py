@@ -11,6 +11,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -29,7 +30,11 @@ from main import (
 )
 
 HERE = Path(__file__).resolve().parent
-WORKFLOW = HERE / "ci.yml"
+# The workflow, where you write it in this step, or where it goes in the service's own repository (step 6.8's "Take it
+# with you"): the tests read whichever exists, so they pass in both places.
+WORKFLOW = next(
+    (path for path in (HERE / "ci.yml", HERE / ".github" / "workflows" / "ci.yml") if path.exists()), HERE / "ci.yml"
+)
 HANDOVER = HERE / "HANDOVER.md"
 
 
@@ -67,7 +72,7 @@ def test_a_database_one_migration_behind_names_both_revisions(url):
 
 def test_a_table_changed_by_hand_is_drift(url, path):
     migrate(url)
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         connection.execute("ALTER TABLE jobs ADD COLUMN notes TEXT")
     assert asyncio.run(preflight(url)) == [DRIFTED.format(count=1)]
 

@@ -8,6 +8,7 @@ import asyncio
 import io
 import json
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 
 import httpx
@@ -121,7 +122,7 @@ def move(body, key=MANAGER):
 
 
 def event_count(path):
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         return connection.execute("SELECT COUNT(*) FROM job_events").fetchone()[0]
 
 
@@ -166,16 +167,20 @@ def test_two_managers_assigning_at_the_same_moment_one_wins_and_one_is_told(url,
 
 
 def test_a_change_made_after_the_job_was_read_is_never_overwritten(url):
-    # The first session reads the job and keeps it; a second session moves it; then the first moves it too. The
-    # first session's copy still says version 1, so only the WHERE version = 1 of the UPDATE can see the change.
+    # The first session makes the job and keeps its copy, `kept`; a second session moves it to version 2; then the
+    # first moves it too. A session holds its objects weakly, so without the name `kept` the copy would be gone and
+    # session.get would read version 2 again. With it, session.get gives back the old copy, which still says
+    # version 1: move_job's own comparison passes, and only the WHERE version = 1 of the UPDATE can see the change.
     async def run():
         engine = make_engine(url)
         sessions = make_sessions(engine)
         try:
             async with sessions() as first, sessions() as second:
-                first.add(JobRecord(room="214", issue="leak", urgency="urgent", guest_in_room=False, reported_at=START))
+                kept = JobRecord(room="214", issue="leak", urgency="urgent", guest_in_room=False, reported_at=START)
+                first.add(kept)
                 await first.commit()
                 await move_job(second, "job-0001", Move(**assign(1)), "manager", START)
+                assert kept.version == 1, "the first session's copy is the old one"
                 try:
                     await move_job(first, "job-0001", Move(**assign(1, "Kit Example")), "manager", START)
                 except StaleJob:
@@ -287,7 +292,7 @@ def test_the_migrations_match_the_models(url):
 def test_jobs_made_before_migration_0004_start_at_version_1(path):
     address = f"sqlite+aiosqlite:///{path}"
     migrate(address, to="0003")
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         connection.execute(
             "INSERT INTO jobs (room, issue, urgency, guest_in_room, status, reported_at)"
             " VALUES ('214', 'leaking tap', 'urgent', 0, 'reported', '2026-12-28 03:00:00')"

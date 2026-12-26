@@ -736,8 +736,9 @@ async def report_a_problem(
     role: Caller,
     idempotency_key: Annotated[str | None, Header(alias=KEY_FOR_REPEATS, pattern=PLAIN_KEY)] = None,
 ) -> Job | JSONResponse:
-    """Record a report with record_report. A new job and a repeat get the same answer: 201 Created, the job, and its
-    Location, since a caller that repeats a request because the first answer was lost should get that answer. Log
+    """Record a report with record_report. A new job and a repeat get the same kind of answer: 201 Created, the job
+    as it is now (a repeat after a move shows the move), and its Location, since a caller that repeats a request
+    because the first answer was lost needs that job. Log
     "job_reported" for a new job and "report_repeated" for a repeat, each with the job's id only. KeyReused is 422
     Unprocessable Content, from web.unprocessable, with one error: the field KEY_FOR_REPEATS and the problem
     KEY_REUSED."""
@@ -848,6 +849,8 @@ async def database_ready(sessions: async_sessionmaker[AsyncSession], timeout: fl
     Inside `async with asyncio.timeout(timeout):`, open a session and run select(JobRecord.number).limit(1): it reads
     at most one row, so it is cheap, and it fails when the file cannot be opened or has no jobs table, as a database
     that nobody has migrated has not. Catch SQLAlchemyError and TimeoutError and give False; let any other error out.
+    The timeout stops our wait, not the query: aiosqlite's thread for the connection keeps waiting on a locked
+    database for up to SQLite's own busy timeout, 5 seconds by default, before it gives up.
     """
     try:
         async with asyncio.timeout(timeout), sessions() as session:

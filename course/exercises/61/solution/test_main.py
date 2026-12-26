@@ -6,6 +6,7 @@ does. No test reaches the network.
 
 import asyncio
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 
 import pytest
@@ -39,17 +40,17 @@ def url(path):
 
 
 def tables(path):
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         return sorted(row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'"))
 
 
 def table_sql(path):
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         return connection.execute("SELECT sql FROM sqlite_master WHERE name = 'jobs'").fetchone()[0]
 
 
 def revision_in(path):
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         return [row[0] for row in connection.execute("SELECT version_num FROM alembic_version")]
 
 
@@ -92,7 +93,7 @@ def test_the_migration_keeps_the_rules_that_drift_cannot_see(url, path):
 
 def test_the_database_refuses_an_unknown_status_after_migrating(url, path):
     migrate(url)
-    with sqlite3.connect(path) as connection, pytest.raises(sqlite3.IntegrityError):
+    with closing(sqlite3.connect(path)) as connection, connection, pytest.raises(sqlite3.IntegrityError):
         connection.execute(
             "INSERT INTO jobs (room, issue, urgency, guest_in_room, status, reported_at)"
             " VALUES ('214', 'leak', 'urgent', 0, 'lost', '2026-12-28 03:12:00')"

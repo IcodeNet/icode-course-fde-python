@@ -7,6 +7,7 @@ import importlib.resources
 import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -93,7 +94,7 @@ def test_reading_a_value_after_a_commit_in_async_mode_raises_missing_greenlet_by
 
 
 def test_sqlite_checks_foreign_keys_only_when_the_connection_asks(tmp_path):
-    with sqlite3.connect(tmp_path / "keys.db") as connection:
+    with closing(sqlite3.connect(tmp_path / "keys.db")) as connection, connection:
         connection.execute("CREATE TABLE jobs (number INTEGER PRIMARY KEY)")
         connection.execute("CREATE TABLE events (job INTEGER REFERENCES jobs (number))")
         connection.execute("INSERT INTO events VALUES (42)")
@@ -106,7 +107,7 @@ def test_sqlite_checks_foreign_keys_only_when_the_connection_asks(tmp_path):
 
 @pytest.mark.parametrize(("autoincrement", "next_number"), [(False, 2), (True, 3)])
 def test_without_autoincrement_sqlite_uses_the_newest_number_again(tmp_path, autoincrement, next_number):
-    with sqlite3.connect(tmp_path / "numbers.db") as connection:
+    with closing(sqlite3.connect(tmp_path / "numbers.db")) as connection, connection:
         keyword = " AUTOINCREMENT" if autoincrement else ""
         connection.execute(f"CREATE TABLE jobs (number INTEGER PRIMARY KEY{keyword}, room TEXT)")
         connection.executemany("INSERT INTO jobs (room) VALUES (?)", [("214",), ("312",)])

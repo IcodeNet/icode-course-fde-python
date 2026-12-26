@@ -127,7 +127,7 @@ From the repository root, with the course's environment active:
 
 | Command | What it does |
 |---|---|
-| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic, pydantic-settings, httpx, Hypothesis, coverage, tenacity, FastAPI, Starlette, uvicorn, SQLAlchemy, SQLite, Alembic, zoneinfo, PyYAML and coverage behave as the lessons say |
+| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic, pydantic-settings, httpx, Hypothesis, coverage, tenacity, FastAPI, Starlette, uvicorn, SQLAlchemy, SQLite, Alembic, zoneinfo and PyYAML behave as the lessons say |
 | `ruff check .` and `ruff format --check .` | Lint and layout checks of every starter and solution. Step 1.2's starter breaks the rules on purpose, so it is excluded |
 
 ## Continuous integration

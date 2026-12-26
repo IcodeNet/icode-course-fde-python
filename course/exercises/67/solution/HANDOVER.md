@@ -87,5 +87,7 @@ The tables come from the migrations in `migrations/versions/`, applied in order 
 - One copy of the service, on one machine: SQLite lets one writer in at a time and lives in one file. More copies, or a busier hotel, need a database server such as PostgreSQL; SQLAlchemy and the migrations carry over, with a new `ACME_DATABASE_URL` and a driver.
 - A key says which role a caller has, not which person: anyone with the staff key can finish any job. Signing in each person, with OAuth 2.0 tokens, is the next step.
 - Idempotency keys are kept with their jobs for ever; a busier service would forget them after a day or so.
+- A report repeated with its key gets the job as it is now, not the first answer itself: a repeat after the duty manager has assigned the job shows it assigned. The IETF draft on the header keeps the first answer.
+- A report's fingerprint covers every field of the report. A release that adds a field with a default changes every fingerprint, so a retry sent across that release is refused with 422 Unprocessable Content as a reused key.
 - The summary reads every job reported before the day's end, which is fine for a few thousand jobs and slow for millions.
 - Reports come from the tablet app's form. A free-text or voice report turned into a job by a language model is planned for the next course.

@@ -417,6 +417,8 @@ async def database_ready(sessions: async_sessionmaker[AsyncSession], timeout: fl
     Inside `async with asyncio.timeout(timeout):`, open a session and run select(JobRecord.number).limit(1): it reads
     at most one row, so it is cheap, and it fails when the file cannot be opened or has no jobs table, as a database
     that nobody has migrated has not. Catch SQLAlchemyError and TimeoutError and give False; let any other error out.
+    The timeout stops our wait, not the query: aiosqlite's thread for the connection keeps waiting on a locked
+    database for up to SQLite's own busy timeout, 5 seconds by default, before it gives up.
     """
     raise NotImplementedError("Not implemented: database_ready")
 

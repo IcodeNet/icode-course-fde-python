@@ -29,13 +29,17 @@ from main import (
     Settings,
     configure_logging,
     create_app,
+    current_revision,
+    drift,
     get_now,
     get_rota,
     get_sessions,
     get_settings,
+    load_settings,
     make_engine,
     make_sessions,
     migrate,
+    newest_revision,
     rota_client,
 )
 from web import BROKEN, MAX_BODY, REQUEST_ID_HEADER
@@ -291,3 +295,46 @@ def test_health_and_ready_follow_the_lifespan(url, tmp_path, monkeypatch, lines)
             return before, during, alive, after
 
     assert asyncio.run(run()) == (503, 200, 200, 503)
+
+
+# Start-up and the schema.
+
+
+def test_start_up_stops_with_the_names_of_the_missing_keys(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for name in ("STAFF_API_KEY", "MANAGER_API_KEY", "ROTA_API_KEY"):
+        monkeypatch.delenv(f"ACME_{name}", raising=False)
+    with pytest.raises(SystemExit) as stopped:
+        load_settings()
+    assert str(stopped.value) == (
+        "The service cannot start: set ACME_MANAGER_API_KEY, ACME_ROTA_API_KEY, ACME_STAFF_API_KEY (step 2.3)"
+    )
+
+
+def test_start_up_stops_when_the_two_keys_are_the_same(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for name, value in (("STAFF_API_KEY", STAFF), ("MANAGER_API_KEY", STAFF), ("ROTA_API_KEY", "rota-test-key")):
+        monkeypatch.setenv(f"ACME_{name}", value)
+    with pytest.raises(SystemExit, match="two different keys"):
+        load_settings()
+
+
+def test_ready_is_503_while_the_database_has_no_tables(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for name, value in (("STAFF_API_KEY", STAFF), ("MANAGER_API_KEY", MANAGER), ("ROTA_API_KEY", "rota-test-key")):
+        monkeypatch.setenv(f"ACME_{name}", value)
+    monkeypatch.setenv("ACME_DATABASE_URL", f"sqlite+aiosqlite:///{tmp_path / 'empty.db'}")
+    app = create_app()
+
+    async def run():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test.acme-hotels.test") as client:
+            async with app.router.lifespan_context(app):
+                return (await client.get("/ready")).json()
+
+    assert asyncio.run(run()) == {"status": "not ready"}
+
+
+def test_a_migrated_database_is_at_the_newest_revision_and_matches_the_models(url):
+    assert asyncio.run(current_revision(url)) == newest_revision()
+    assert asyncio.run(drift(url)) == []

@@ -10,6 +10,7 @@ import io
 import json
 import re
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 
 import httpx
@@ -100,7 +101,7 @@ def send(url, *reports):
 
 
 def rows(path):
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         return connection.execute("SELECT number, idempotency_key, report_hash FROM jobs ORDER BY number").fetchall()
 
 
@@ -230,7 +231,7 @@ def test_the_header_is_in_the_openapi_description(url):
 def test_the_migrations_match_the_models_both_ways(url, path):
     assert asyncio.run(drift(url)) == []
     migrate(url, to="base")
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         assert connection.execute("SELECT name FROM sqlite_master WHERE name = 'jobs'").fetchall() == []
     migrate(url)
     assert asyncio.run(drift(url)) == []

@@ -26,10 +26,12 @@ Two copies that arrive together both find nothing, and both insert. Only the dat
 
 **What the caller gets back.** The [IETF draft on the Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) describes these answers, and step 4.5's client already expects them:
 
-- **The same report again:** the first answer again, **201 Created** with the same job and `Location`. The caller repeated the request because it lost the first answer, so that answer is what it needs. The log says `report_repeated` instead of `job_reported`, so the team can count retries.
+- **The same report again:** **201 Created** with the same job and `Location`. The caller repeated the request because it lost the first answer, so that job is what it needs. In this step a job never changes after it is made, so this is the first answer exactly. From step 6.5 on, jobs move, and a repeat that comes after a move gets the job as it is now, with its new status; the draft keeps the first answer itself, and the handover of step 6.8 lists the difference as a known limit. The log says `report_repeated` instead of `job_reported`, so the team can count retries.
 - **The key with another report:** **422 Unprocessable Content**, with the field `Idempotency-Key` and the problem "was sent before with a different report".
 - **A key that is not plain:** a key must be 8 to 64 letters, digits or `-`, such as a UUID (step 4.5), checked by FastAPI's `Header(pattern=...)`, and refused with 422 in the safe words of step 2.2.
 - **No 409 Conflict for "still being handled".** The draft has one for a key whose first request is still at work. Here the key and its job are written in one transaction: either both exist or neither does, so there is never a key without its answer.
+
+**When the report itself changes.** The fingerprint is taken from every field of the `Report` model. A release that adds a field with a default changes the fingerprint of every report, so a retry that spans that release would be refused as a reused key; the handover lists this too.
 
 **How long keys are kept.** These keys stay with their jobs. A service with far more traffic forgets keys after a set time, such as a day, as the draft suggests; the handover of step 6.8 lists this as a known limit.
 
@@ -103,4 +105,4 @@ alembic upgrade head                         # brings a maintenance.db from step
 
 ## Recap and next
 
-A report is now safe to repeat: the key and a fingerprint of the report are kept with the job, the database's unique index decides between copies that race, a repeat gets the first answer and a reused key is refused. **Next:** step 6.5 gives a job its life after the report, and decides who may move it.
+A report is now safe to repeat: the key and a fingerprint of the report are kept with the job, the database's unique index decides between copies that race, a repeat gets the same job and a reused key is refused. **Next:** step 6.5 gives a job its life after the report, and decides who may move it.

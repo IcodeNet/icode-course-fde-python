@@ -114,7 +114,7 @@ pytest --cov=main --cov=web --cov-report=term-missing
 
 On Windows, set the three keys with `set` in Command Prompt or `$env:` in PowerShell, as in step 2.3.
 
-**Take it with you:** copy this folder into a new repository of your own, move `ci.yml` to `.github/workflows/ci.yml`, run `uv lock`, and push. The workflow runs on GitHub, and the green check, the handover and the history of the repository are what you show a hiring manager.
+**Take it with you:** copy this folder into a new repository of your own, move `ci.yml` to `.github/workflows/ci.yml`, run `uv lock`, and push. The workflow runs on GitHub, and the green check, the handover and the history of the repository are what you show a hiring manager. `test_main.py` goes with it: it reads the workflow from `.github/workflows/ci.yml` when there is no `ci.yml` beside it, so the same tests pass there. Commit `uv.lock`, and leave out `.venv` and any `.db` file.
 
 ## Recap and next
 

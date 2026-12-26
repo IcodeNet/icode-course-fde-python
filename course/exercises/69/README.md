@@ -1,6 +1,6 @@
 # Recap: what we learned
 
-Module 6 is the capstone. It answers "can a customer's team run this, change it and trust it?". Module 5 leaves a service that forgets its jobs on every restart and gives every caller the same powers; this module turns it, step by step, into the **acme-hotels maintenance log**, the service behind our hotels portfolio project 5: jobs in a SQLite database with migrations, reports that are safe to repeat, a job's life with permissions, no lost updates, an audit trail, a daily summary in the hotel's time, and a delivery that the customer's team can take over. Every test runs offline, on database files in pytest's `tmp_path`. This recap goes back over each step: the problem, our approach, and what a team does at work.
+Module 6 is the capstone. It answers "can a customer's team run this, change it and trust it?". Module 5 leaves a service that forgets its jobs on every restart and gives every caller the same powers; this module turns it, step by step, into the **acme-hotels maintenance log**, the service behind our hotels portfolio project 5 (planned): jobs in a SQLite database with migrations, reports that are safe to repeat, a job's life with permissions, no lost updates, an audit trail, a daily summary in the hotel's time, and a delivery that the customer's team can take over. Every test runs offline, on database files in pytest's `tmp_path`. This recap goes back over each step: the problem, our approach, and what a team does at work.
 
 There is no hands-on in this step. `notes.md` is yours to fill in.
 
@@ -27,7 +27,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 6.4 · Safe to repeat: idempotency keys kept in the database
 
 - **The problem.** A lost answer and a retry make a second job for the same leak.
-- **Our approach.** The `Idempotency-Key` and a fingerprint of the validated report kept with the job, a unique index, insert first and look second, the first answer again for a repeat, and **422 Unprocessable Content** for a key that comes back with another report.
+- **Our approach.** The `Idempotency-Key` and a fingerprint of the validated report kept with the job, a unique index, insert first and look second, the same job for a repeat, and **422 Unprocessable Content** for a key that comes back with another report.
 - **In production?** Yes, with keys forgotten after a set time, and the same rule for every endpoint that creates something.
 
 ### 6.5 · Statuses and permissions: a job's life, and who may move it
@@ -60,7 +60,7 @@ From step 0.2's ten-line script, which broke on the first missing room, to a ser
 
 ## Where it goes next
 
-**Course 2 of the track (planned), Calling frontier models in production**, starts from this service. Its capstone, the acme-hotels guest message assistant, hotels portfolio project 1, turns a guest's free-text message into a request, with a language model where this module has a form. It reuses this course's validation, test fakes, retry and limit code, and the shape of the service: a model is one more system to call with timeouts and retries, and its answer is one more input to validate. The same course adds streaming answers, which step 5.3 leaves out.
+**Course 2 of the track (planned), Calling frontier models in production**, starts from this service. Its capstone, the acme-hotels guest message assistant, hotels portfolio project 1 (planned), turns a guest's free-text message into a request, with a language model where this module has a form. It reuses this course's validation, test fakes, retry and limit code, and the shape of the service: a model is one more system to call with timeouts and retries, and its answer is one more input to validate. The same course adds streaming answers, which step 5.3 leaves out.
 
 Later on the path, [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents that use tools, and an agent's tool is often a service like this one.
 

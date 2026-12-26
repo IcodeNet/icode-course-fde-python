@@ -10,6 +10,7 @@ import asyncio
 import io
 import json
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 
 import httpx
@@ -91,7 +92,7 @@ def report(**changes):
 
 
 def read(path, sql):
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         return connection.execute(sql).fetchall()
 
 
@@ -156,7 +157,7 @@ def test_the_queue_is_in_the_duty_managers_order(url):
 
 
 def test_the_order_they_were_reported_holds_past_job_9999(url, path):
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         connection.execute(
             "INSERT INTO jobs (number, room, issue, urgency, guest_in_room, status, reported_at)"
             " VALUES (9999, '312', 'wardrobe door off its hinge', 'urgent', 0, 'reported', '2026-12-28 01:00:00')"
@@ -299,7 +300,7 @@ def test_ready_follows_the_lifespan_and_the_database(monkeypatch, tmp_path, url)
 
 def test_ready_turns_false_when_the_database_loses_its_table(monkeypatch, tmp_path, url, path):
     def drop():
-        with sqlite3.connect(path) as connection:
+        with closing(sqlite3.connect(path)) as connection, connection:
             connection.execute("DROP TABLE jobs")
 
     assert lifespan_answers(monkeypatch, tmp_path, url, during=drop) == [503, 200, 503, 503]

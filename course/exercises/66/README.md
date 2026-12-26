@@ -27,7 +27,7 @@ return starts.astimezone(UTC), ends.astimezone(UTC)
 
 Both ends are 06:00 on the hotel's clock, turned into UTC. The tempting shortcut is `starts + timedelta(hours=24)` in UTC, and it is wrong twice a year. The hotel day of 28 March 2026 starts at 06:00 GMT (06:00 UTC) and ends at 06:00 BST on 29 March (05:00 UTC): 23 hours. With the shortcut it would end at 06:00 UTC, and a report at 06:30 BST on the 29th would land on the 28th. The day of 24 October has 25 hours. The summary gives each day's `hours`, so the duty manager sees why a day looks short.
 
-**One clock reading, two moments.** When the clocks go back, 01:00 to 02:00 happens twice: 01:30 on 25 October 2026 is 00:30 UTC the first time and 01:30 UTC the second. A time stored as the hotel's clock reading could not tell the two apart; in UTC they are an hour apart. `in_hotel_time` shows them as `01:30+01:00` and `01:30+00:00`, so the offset says which one. Pydantic writes an offset of zero as `Z`, so a winter time shows as `2026-12-28T03:12:00Z`: the same clock reading as GMT. That is the whole reason to store UTC.
+**One clock reading, two moments.** When the clocks go back, 01:00 to 02:00 happens twice: 01:30 on 25 October 2026 is 00:30 UTC the first time and 01:30 UTC the second. A time stored as the hotel's clock reading could not tell the two apart; in UTC they are an hour apart. That is the whole reason to store UTC. `in_hotel_time` shows them as `01:30+01:00` and `01:30+00:00`, so the offset says which one. Pydantic writes an offset of zero as `Z`, so a winter time shows as `2026-12-28T03:12:00Z`: the same clock reading as GMT.
 
 **What the summary holds.** `daily_summary(session, day)` queries in UTC and shows every time in the hotel's zone:
 
