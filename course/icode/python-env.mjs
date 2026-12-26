@@ -3,7 +3,7 @@
 // Windows) goes first on PATH for every course command (run.mjs, acceptance.mjs).
 //
 //   node icode/python-env.mjs setup    create .venv and install the pinned packages (the track's `setup` script)
-//   node icode/python-env.mjs doctor   check Python, the packages (Pydantic among them) and the uv, ruff and mypy commands (the track's `doctor` script)
+//   node icode/python-env.mjs doctor   check Python, the packages (Pydantic, httpx and Hypothesis among them) and the uv, ruff and mypy commands (the track's `doctor` script)
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
@@ -13,8 +13,16 @@ export const MIN_PYTHON = [3, 12];
 // The command-line tools that Module 1 uses. requirements.lock pins them, and setup installs them into course/.venv,
 // so the learner installs nothing else by hand.
 export const TOOLS = ["uv", "ruff", "mypy"];
-// The libraries that Module 2 imports, by package name and by the name Python imports them as. The doctor imports each.
-export const LIBRARIES = { pydantic: "pydantic", "pydantic-settings": "pydantic_settings" };
+// The libraries that the lessons import, by package name and by the name Python imports them as: Pydantic and
+// pydantic-settings in Module 2; httpx, Hypothesis and pytest-cov (the coverage plugin for pytest) in Module 3. The
+// doctor imports each.
+export const LIBRARIES = {
+  pydantic: "pydantic",
+  "pydantic-settings": "pydantic_settings",
+  httpx: "httpx",
+  hypothesis: "hypothesis",
+  "pytest-cov": "pytest_cov",
+};
 const PYTHON_DOWNLOAD = "https://www.python.org/downloads/";
 
 const here = dirname(fileURLToPath(import.meta.url));

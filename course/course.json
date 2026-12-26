@@ -9,7 +9,7 @@
       "title": "Python",
       "language": "Python",
       "runtime": "python",
-      "description": "Python 3.12 or later with pytest, uv, ruff, mypy, Pydantic and pydantic-settings, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
+      "description": "Python 3.12 or later with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis and pytest-cov, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
       "setup": "setup:python",
       "doctor": "doctor:python",
       "requires": {
@@ -111,6 +111,47 @@
           "title": "Recap: what we learned",
           "steps": [
             "29"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-03-tested-code",
+      "title": "Module 3 · Tested code",
+      "exercises": [
+        {
+          "id": "fixtures-parametrised",
+          "title": "Your own tests: fixtures and parametrised cases",
+          "steps": [
+            "30"
+          ]
+        },
+        {
+          "id": "fake-rota-mocktransport",
+          "title": "A fake rota system with httpx.MockTransport",
+          "steps": [
+            "32"
+          ]
+        },
+        {
+          "id": "hypothesis-properties",
+          "title": "Property-based tests with Hypothesis",
+          "steps": [
+            "34"
+          ]
+        },
+        {
+          "id": "coverage-limits",
+          "title": "What coverage proves, and what it does not",
+          "steps": [
+            "36"
+          ]
+        },
+        {
+          "id": "module-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "39"
           ]
         }
       ]

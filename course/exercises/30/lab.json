@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Your own tests: fixtures and parametrised cases",
+  "description": "Write your own pytest tests for the report code from Module 2: a fixture that prepares a good report, and parametrised cases that each change one thing. The step plants six bugs in copies of the code, and your tests must catch every one.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement job_priority, then write the tests in test_report.py until they pass and catch every planted bug."
+}

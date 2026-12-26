@@ -41,8 +41,13 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `22` | 2.2 | Custom validators and safe error messages |
 | `24` | 2.3 | Settings and secrets from the environment |
 | `29` | 2.4 | Recap: what we learned (Module 2) |
+| `30` | 3.1 | Your own tests: fixtures and parametrised cases |
+| `32` | 3.2 | A fake rota system with httpx.MockTransport |
+| `34` | 3.3 | Property-based tests with Hypothesis |
+| `36` | 3.4 | What coverage proves, and what it does not |
+| `39` | 3.5 | Recap: what we learned (Module 3) |
 
-The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`, `21`, `23`, `25`–`28`) leave room for a step added later in the right place. Modules 3 to 6 take the blocks `30`–`39` to `60`–`69`.
+The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`, `21`, `23`, `25`–`28`, `31`, `33`, `35`, `37`, `38`) leave room for a step added later in the right place. Modules 4 to 6 take the blocks `40`–`49` to `60`–`69`.
 
 ## Plan the course
 

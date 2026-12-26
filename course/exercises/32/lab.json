@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A fake rota system with httpx.MockTransport",
+  "description": "Test the call to the staff rota system with no network: a fake built with httpx.MockTransport answers, fails, times out or sends nonsense, and your tests check that each becomes the right RotaError.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement engineers_on_shift, then write the tests in test_rota.py with fakes until they catch every planted bug."
+}

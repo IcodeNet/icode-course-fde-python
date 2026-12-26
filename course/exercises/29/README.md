@@ -74,4 +74,4 @@ explanation: >-
 - [The twelve-factor app: config](https://12factor.net/config)
 - [LangChain and LangGraph, lesson 3: Structured output](https://github.com/IcodeNet/langchain-langgraph-course/blob/main/course/exercises/03/README.md), which uses a Pydantic model and `ValidationError` for a language model's structured output
 
-**Next:** Module 3 (planned) writes tests: pytest fixtures, fakes for other systems and property-based tests with Hypothesis, on the validation from this module.
+**Next:** Module 3 writes tests of your own: pytest fixtures and parametrised cases, a fake of the rota system, property-based tests with Hypothesis on the validation from this module, and what coverage proves. It starts with step 3.1.
