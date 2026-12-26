@@ -83,7 +83,10 @@ def safe_errors(error: ValidationError) -> list[dict[str, str]]:
 
 
 def answer(body: str | bytes) -> tuple[int, dict[str, object]]:
-    """The service's answer to one request body: (201, {"job": ...}) or (422, {"errors": [...]}), as in step 2.2."""
+    """The service's answer to one request body, as in step 2.2.
+
+    (201 Created, {"job": ...}) for a good report, or (422 Unprocessable Content, {"errors": [...]}) for a bad one.
+    """
     try:
         report = Report.model_validate_json(body)
     except ValidationError as error:

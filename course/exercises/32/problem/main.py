@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, SecretStr, ValidationError
 # Where the rota system would be. Names that end in .test are reserved for testing (RFC 2606): no real computer has one.
 ROTA_URL = "http://rota.acme-hotels.test"
 # The most each call waits, in seconds: 2 to connect, and 5 for each of the other three waits
-# (Module 4, planned, explains all four).
+# (step 4.1 explains all four).
 TIMEOUT = httpx.Timeout(5.0, connect=2.0)
 
 # Why a call to the rota system failed, in the words that the duty manager's screen shows.
@@ -60,7 +60,8 @@ def engineers_on_shift(client: httpx.Client, day: date) -> list[str]:
     - UNREACHABLE for any other failure to reach the system (httpx.TransportError);
     - REFUSED for status 401 or 403;
     - FAILED for any other status that is not 200;
-    - NOT_A_ROTA when a 200 answer is not a Rota, or is the rota of another day.
+    - NOT_A_ROTA when a 200 answer is not a Rota, or is the rota of another day, or its body cannot be decoded
+      (httpx.DecodingError, such as a Content-Encoding of gzip on bytes that are not gzip).
     """
     raise NotImplementedError("Not implemented: engineers_on_shift")
 

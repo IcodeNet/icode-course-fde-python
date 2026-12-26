@@ -16,7 +16,7 @@ Two pytest features keep tests short and clear. A **fixture** prepares something
 
 **Parametrised cases.** `@pytest.mark.parametrize(("urgency", "guest_in_room", "place"), [...])` above a test names its parameters, then lists the cases, one tuple per case. pytest runs the test once for each case and reports each as its own test, with the case's values in its name: `test_job_priority[urgent-True-1]` is the first case of `test_job_priority`. When the values make a poor name, `ids=[...]` gives each case a short one, such as `room-not-on-the-list`. When one case fails, the others still run, and the report says which case broke. The [pytest guide to parametrising](https://docs.pytest.org/en/stable/how-to/parametrize.html) has every option.
 
-**What a good case checks.** The answer to a bad report is a status and a list of problems. A test that checks only `status == 422` passes on many wrong answers: a room refused with the wrong reason gets 422 too. Check the whole answer, `{"errors": [{"field": "room", "problem": "..."}]}`, and a case catches a wrong field, a wrong reason or an extra problem as well.
+**What a good case checks.** The service answers a good report with status 201 Created and the job, and a bad report with 422 Unprocessable Content (the request is well formed, and its content breaks a rule) and a list of problems. A test that checks only `status == 422` passes on many wrong answers: a room refused with the wrong reason gets 422 too. Check the whole answer, `{"errors": [{"field": "room", "problem": "..."}]}`, and a case catches a wrong field, a wrong reason or an extra problem as well.
 
 **How the step checks your tests.** `test_main.py` runs `test_report.py` in a pytest of its own, three ways:
 
