@@ -6,7 +6,7 @@ AI engineers spend most of their time on ordinary software: reading a customer's
 
 **Who it is for:** people who know basic Python (variables, functions, lists, dictionaries, loops and `if`) and can use a terminal and git at a basic level. No AI knowledge is needed.
 
-**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/) and [mypy](https://mypy.readthedocs.io/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
+**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/) and [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
 
 Every lesson connects a concept, the theory with links to official sources, check questions with explained answers, and a coding task with tests, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop), the course engine. The reviewed plan of the whole course is [`docs/course-plan.md`](docs/course-plan.md).
 
@@ -21,7 +21,10 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 1.2 | Lint and format with ruff | Rule families, fixing rather than silencing, one layout | A colleague's handover list with its two hidden bugs found and fixed | Written |
 | 1.3 | Type hints, checked by mypy | `X \| None`, narrowing, `Literal`, strict mode | Directions for the engineer's round that handle a room that does not exist | Written |
 | 1.4 | Recap | What Module 1 solved | | Written |
-| – | Module 2 · Data you can trust | Pydantic models, safe error messages, settings and secrets | | Planned |
+| 2.1 | Pydantic models and field rules | A model of a report: a room pattern, text lengths, a `Literal`, refusing unknown fields | A batch reader that keeps every good report from the tablet and names the fields of each bad one | Written |
+| 2.2 | Custom validators and safe error messages | Before and after validators, `PydanticCustomError`, errors that never repeat the input | The service's answer: a job, or a 422 that names each field and problem in plain words | Written |
+| 2.3 | Settings and secrets from the environment | pydantic-settings, `.env` that git ignores, `SecretStr`, failing at start-up | Settings for the rota system, with a key that never prints and a clear stop when it is missing | Written |
+| 2.4 | Recap | What Module 2 solved | | Written |
 | – | Module 3 · Tested code | pytest, fakes with httpx.MockTransport, Hypothesis, coverage | | Planned |
 | – | Module 4 · Talking to other systems | httpx timeouts, async, rate limits, retries, idempotency | | Planned |
 | – | Module 5 · Serving it | FastAPI, an API-key check, safe errors, in-memory tests, structlog | | Planned |
@@ -90,7 +93,7 @@ From `course/`:
 | Command | What it does |
 |---|---|
 | `npm run help` | A set-up tutorial in the terminal: shows what is done, explains each step and gives the next command. It changes nothing |
-| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff and mypy |
+| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff, mypy, Pydantic and pydantic-settings |
 | `npm run doctor` | Checks the engine, Node.js, Python, the packages and the uv, ruff and mypy commands |
 | `npm start` | Starts the workshop |
 | `npm run validate` | Checks the course structure and the check questions |
@@ -102,7 +105,7 @@ From the repository root, with the course's environment active:
 
 | Command | What it does |
 |---|---|
-| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy and uv behave as the Module 1 lessons say |
+| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic and pydantic-settings behave as the lessons say |
 | `ruff check .` and `ruff format --check .` | Lint and layout checks of every starter and solution. Step 1.2's starter breaks the rules on purpose, so it is excluded |
 
 ## Continuous integration

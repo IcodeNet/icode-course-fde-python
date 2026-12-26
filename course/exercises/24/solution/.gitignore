@@ -1,0 +1,5 @@
+# Secrets and local settings stay on this computer: git never commits them.
+.env
+.env.*
+# The list of settings, with no values, is committed.
+!.env.example

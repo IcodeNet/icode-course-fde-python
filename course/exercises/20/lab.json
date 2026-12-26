@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Pydantic models and field rules",
+  "description": "Describe a maintenance report once, as a Pydantic model with field rules, and check every report from the hotel's tablet against it, with each problem named by field.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Give Report its field rules and model settings, implement read_batch, then run the tests."
+}

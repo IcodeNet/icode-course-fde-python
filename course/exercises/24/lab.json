@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Settings and secrets from the environment",
+  "description": "Read the service's settings from the environment and a .env file that git ignores, with pydantic-settings, keep the rota key masked as a SecretStr, and stop at start-up with a clear message when a setting is missing.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Take the key out of the code, make it a required SecretStr, ignore other tools' settings, implement load_settings, then run the tests."
+}
