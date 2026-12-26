@@ -23,6 +23,7 @@ Write Python the way production AI teams do:
 - **Type hint:** a note in the code saying what kind of value a name holds (`room: str`). A checker such as mypy reads it and finds mistakes before the code runs.
 - **Lint:** an automatic check for mistakes and untidy code. ruff does it in this course.
 - **Validation:** checking that incoming data has the right shape and values before using it. Pydantic does this from a class that describes the data.
+- **Property-based test:** a test that tries hundreds of generated inputs against a rule, rather than a few examples chosen by hand.
 - **Test, fixture and fake:** a test is code that runs your code and checks the result. A fixture prepares what a test needs. A fake stands in for an outside service, so the test needs no network.
 - **Async:** a way to wait for many slow things, such as network calls, at once instead of one after another.
 - **Rate limit:** a cap we put on ourselves, such as at most 5 calls a second to the customer's rota system, so that we never overload it.
@@ -44,6 +45,7 @@ How they differ:
 - **Set-up:** each step's code and tests are Python. `npm run setup` creates one course-wide Python environment, and the Workshop runs `python3 -m pytest` on each step, as in our other Python courses. Setup also installs uv, ruff and mypy into that environment, so the learner installs nothing else by hand.
 - **Module 1, uv:** the learner uses uv on a small project inside the step folder, with `uv init`, `uv add`, `uv run` and the lock file.
 - **Module 1, checks:** the step's tests run ruff and mypy on the learner's code and pass only when both are clean.
+- **Offline tests:** `uv add` needs the internet. The step's tests never run it. They check the learner's `pyproject.toml` and `uv.lock` instead.
 
 ## Lessons
 
@@ -72,7 +74,7 @@ Learners see step numbers (1.1, 1.2 and so on). Every module ends with a recap.
 - Running many calls at once with async, and capping how many are in flight with an asyncio.Semaphore.
 - A rate limit of calls per second with aiolimiter. Every retry goes through the limiter again.
 - Retries with tenacity:
-  - which errors are retried: connection errors, timeouts, 429 "too many requests" and 503 "service unavailable";
+  - which errors are retried: connection errors, timeouts, 408 "request timeout", 429 "too many requests", and the gateway and availability errors 502, 503 and 504;
   - which are not: other 4xx errors, which mean the request itself is wrong;
   - back-off with jitter, honouring the service's `Retry-After` header with a custom wait;
   - one overall deadline for all the attempts together.
@@ -81,20 +83,24 @@ Learners see step numbers (1.1, 1.2 and so on). Every module ends with a recap.
 **Module 5 · Serving it.** The code becomes a service that other systems can call.
 - A FastAPI service with request and response models from Module 2, and its generated OpenAPI description (a machine-readable list of its endpoints).
 - FastAPI dependencies, and an API-key check that compares keys with `secrets.compare_digest` and loads the key from settings.
+- Safe error replies and request body-size limits: this course owns them, and LangChain lesson 15 links back here.
+- Testing the service itself in memory, with `httpx.ASGITransport`.
 - Structured logs with structlog, and a health check (an endpoint that says whether the service is working).
 
-**Module 6 · Capstone (advanced): the acme-hotels maintenance log.** This builds the service behind our hotels portfolio project 5, the housekeeping and maintenance log for a synthetic hotel group. Staff report a problem, the system records it as a job (room, issue, urgency), the duty manager assigns it, and a daily summary shows what is still open. A report that is unclear is marked for a person to check.
+**Module 6 · Capstone (advanced): the acme-hotels maintenance log.** This builds the service behind our hotels portfolio project 5, the housekeeping and maintenance log for a synthetic hotel group. Staff report a problem, the system records it as a job (room, issue, urgency), the duty manager assigns it, and a daily summary shows what is still open. A report that is unclear is marked for a person to check. Without a model, "unclear" means the Module 0 cases: no room, a room that does not exist, or no urgency that can be read.
 
 The capstone uses every module before it:
-- **Job records:** stored in SQLite with SQLAlchemy 2 (sync), with migrations (Alembic) so the customer's team can change the schema later.
+- **Job records:** stored in SQLite (a database kept in a single file) through SQLAlchemy 2 (a library that maps Python classes to database tables). The endpoints are async throughout, so the database is used through SQLAlchemy's async mode with aiosqlite, and a slow query never stalls other requests. Migrations (scripted, versioned changes to the tables) use Alembic, so the customer's team can change the schema later.
 - **Set statuses:** reported, assigned, in progress and done. A wrong move is refused.
 - **Safe to repeat:** creating a job carries an idempotency key, so two staff reporting the same leak make one job.
 - **No lost updates:** when two managers assign the same job at once, one is refused. This uses optimistic locking: a version number on each job.
 - **Who is on shift:** the service calls the staff rota system, a fake from Module 3, with the timeouts, limits and retries from Module 4.
 - **Permissions:** staff and the duty manager can do different things.
 - **Audit trail:** every change is recorded.
-- **The daily summary:** it handles shifts that cross midnight and the clock changes.
+- **The daily summary:** it handles shifts that cross midnight and the clock changes, with times stored in UTC and shown in the hotel's time zone (Europe/London, through `zoneinfo`).
 - **Delivery:** a CI workflow that runs the checks on every change (continuous integration), and a written handover note for the customer's team.
+
+The audit trail and the daily summary's clock-change handling are stretch goals: the capstone passes without them, and each has its own tests for learners who go further.
 
 **Not built here:**
 - turning a free-text or voice report into a job with a language model: course 2 of the track (planned);
@@ -122,9 +128,9 @@ The comparison covers every course in the iCode catalogue. Facts that another co
 | 2 | LangChain lesson 3, structured output: a Pydantic `BaseModel` and handling `ValidationError` | Owns validation as engineering: field rules, custom validators, safe error messages, and settings and secrets. LangChain lesson 3 then links back here |
 | 3 | LangChain lesson 7 (pytest fixtures) and lesson 13 (testing with scripted fakes) | Owns writing tests: parametrised cases, fakes of other systems with httpx.MockTransport, Hypothesis, and what coverage proves. Links lesson 13 for testing model behaviour |
 | 4 | LangChain lesson 12: `async def`, the event loop and `asyncio.timeout` | Owns calling other systems: httpx timeouts, rate limits, retries, deadlines and idempotency. Links lesson 12 for MCP |
-| 5 | LangChain lesson 15, running a service: health check, request checks, body-size limits, safe JSON errors and in-memory tests | Owns FastAPI, dependencies, the API-key check, OpenAPI and structlog. Links lesson 15 for body-size limits and safe error replies, rather than teaching them twice |
+| 5 | LangChain lesson 15, running a service: health check, request checks, body-size limits, safe JSON errors and in-memory tests | Owns the service basics for the track: FastAPI, dependencies, the API-key check, OpenAPI, safe error replies, body-size limits, in-memory tests and structlog. Lesson 15 then links back here and keeps what is specific to serving an agent |
 | 6 | — | New: an advanced, realistic service for a customer, before any AI is added |
 
 ## Libraries
 
-uv, ruff, mypy, Pydantic v2, pydantic-settings, pytest, pytest-cov, Hypothesis, httpx, aiolimiter, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy 2 and Alembic. All are free and run on a laptop. No step costs money.
+uv, ruff, mypy, Pydantic v2, pydantic-settings, pytest, pytest-cov, Hypothesis, httpx, aiolimiter, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy 2 with aiosqlite, and Alembic. All are free and run on a laptop. No step costs money.
