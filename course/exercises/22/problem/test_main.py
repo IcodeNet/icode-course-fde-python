@@ -189,6 +189,8 @@ def test_a_short_plain_unknown_name_is_named_so_the_sender_can_fix_it():
         "1st_note",
         "note-2",
         "",
+        "caf\u00e9",
+        "\u212aelvin",
     ],
     ids=[
         "marker",
@@ -201,6 +203,8 @@ def test_a_short_plain_unknown_name_is_named_so_the_sender_can_fix_it():
         "digit-first",
         "dash",
         "empty",
+        "accented-letter",
+        "kelvin-sign",
     ],
 )
 def test_any_other_unknown_name_is_never_repeated(name):

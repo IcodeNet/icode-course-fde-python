@@ -16,7 +16,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 
 - **The problem.** Room 999 has the right shape and does not exist, and `str(error)` repeats the input and shows the library's internals to whoever sent the request.
 - **Our approach.** A before validator that reads urgencies in any capitals and leaves other types for the `Literal` to refuse; an after validator that raises `PydanticCustomError("unknown_room", ...)`; `hide_input_in_errors=True`; and an answer built from each error's `loc`, `type` and `ctx`, in words from our own table, with status 422. An unknown field's name is repeated only when it is short and plain, and an answer lists at most 10 problems, with a count of the rest.
-- **In production?** Yes. The full error goes to the service's log, as `str(error)` with `hide_input_in_errors` or as `error.json(include_input=False)`, so no input that may hold personal data reaches it; the caller gets the field and the problem. Module 5 (planned) sends the same answers from FastAPI, with a request body-size limit as well.
+- **In production?** Yes. The full error goes to the service's log, as `error.json(include_input=False)`, so no field value that may hold personal data reaches it (the unknown field names still do, so the log is no place for a sender's data either); the caller gets the field and the problem. Module 5 (planned) sends the same answers from FastAPI, with a request body-size limit as well.
 
 ### 2.3 · Settings and secrets from the environment
 
