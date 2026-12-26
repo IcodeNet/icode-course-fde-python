@@ -6,58 +6,125 @@ This is course 1 of the **forward deployed AI engineer** track. A forward deploy
 
 ## Problem
 
-AI engineers spend most of their time on ordinary software: reading a customer's data, checking it, calling other systems, handling failures, testing and serving an API. Many people who come to AI from notebooks or scripts can make a model answer once, but their code breaks on the first bad input, slow service or second user. The AI courses on our path assume the learner already writes production Python. None of them teaches it.
+AI engineers spend most of their time on ordinary software: reading a customer's data, checking it, calling other systems, handling failures, testing and serving an API. Many people who come to AI from notebooks or scripts can make a model answer once, but their code breaks on the first bad input, slow service or second user. Our AI courses teach parts of this along the way, inside AI lessons. No course teaches it as engineering in its own right, before any AI is added.
 
 ## Goal
 
-Write Python the way production AI teams do: a project anyone can install, typed and checked code, validated data, honest tests, safe calls to other systems, and a small API service that a customer can run and hand over.
+Write Python the way production AI teams do:
+- a project anyone can install the same way;
+- typed and checked code;
+- validated data;
+- tests that fail when the behaviour breaks;
+- calls to other systems that have timeouts, limits and retries;
+- a small API service that a customer's team can run and take over.
 
 ## Main terms
 
-- **Type hint:** a note in the code saying what kind of value a name holds (`price: float`). A checker such as mypy reads them and finds mistakes before the code runs.
+- **Type hint:** a note in the code saying what kind of value a name holds (`room: str`). A checker such as mypy reads it and finds mistakes before the code runs.
+- **Lint:** an automatic check for mistakes and untidy code. ruff does it in this course.
 - **Validation:** checking that incoming data has the right shape and values before using it. Pydantic does this from a class that describes the data.
-- **Test:** code that runs your code and checks the result. A **fixture** prepares what a test needs. A **fake** stands in for an outside service so the test needs no network.
-- **Async:** a way to wait for many slow things (such as network calls) at once instead of one after another.
-- **API service:** a program that other programs call over HTTP. FastAPI builds one from Python functions and the Pydantic models of their inputs and outputs.
+- **Test, fixture and fake:** a test is code that runs your code and checks the result. A fixture prepares what a test needs. A fake stands in for an outside service, so the test needs no network.
+- **Async:** a way to wait for many slow things, such as network calls, at once instead of one after another.
+- **Rate limit:** a cap we put on ourselves, such as at most 5 calls a second to the customer's rota system, so that we never overload it.
+- **Retry with back-off:** trying a failed call again after a growing wait, with a little randomness (jitter) so that many clients do not all retry at the same moment.
+- **API service:** a program that other programs call over HTTP, the language of the web. FastAPI builds one from Python functions and the Pydantic models of their inputs and outputs.
 
-How they differ: type hints check your own code before it runs; validation checks other people's data while it runs; tests check behaviour you decided on.
+How they differ:
+- Type hints check our own code before it runs. Validation checks other people's data while it runs. Tests check the behaviour we decided on.
+- A rate limit stops us sending too much. A retry deals with a call that has already failed.
 
 ## Before
 
-Basic Python: variables, functions, lists, dictionaries, loops and `if`. No AI knowledge is needed.
+- Basic Python: variables, functions, lists, dictionaries, loops and `if`.
+- Using a terminal and git at a basic level.
+- No AI knowledge is needed.
+
+## How it runs in Icode Workshop
+
+- **Set-up:** each step's code and tests are Python. `npm run setup` creates one course-wide Python environment, and the Workshop runs `python3 -m pytest` on each step, as in our other Python courses. Setup also installs uv, ruff and mypy into that environment, so the learner installs nothing else by hand.
+- **Module 1, uv:** the learner uses uv on a small project inside the step folder, with `uv init`, `uv add`, `uv run` and the lock file.
+- **Module 1, checks:** the step's tests run ruff and mypy on the learner's code and pass only when both are clean.
 
 ## Lessons
 
-Learners see step numbers (1.1, 1.2 and so on). Each module ends with a recap.
+Learners see step numbers (1.1, 1.2 and so on). Every module ends with a recap.
 
-- **Module 0 · Start here.** The opening, with a first small exercise that shows the problem: a ten-line script that reads hotel maintenance requests and breaks on three realistic inputs.
-- **Module 1 · A real project.** The script becomes a project that installs the same way everywhere (uv). It is formatted and linted (ruff), and its type hints are checked (mypy). This answers "it works on my machine".
-- **Module 2 · Data you can trust.** Module 1 checks our code, but not the data arriving from outside. Pydantic models validate a request and return clear errors for bad input. Settings and secrets come from the environment (pydantic-settings), never from the code.
-- **Module 3 · Tested code.** We now trust the data, but not the behaviour. pytest, fixtures and parametrised cases are added, with fakes for outside services and coverage that means something. Every later module adds tests in this style.
-- **Module 4 · Talking to other systems.** Real requests come from a booking system and a staff rota. httpx calls them and async runs many calls at once. Timeouts stop a slow call from hanging. A rate limit (aiolimiter, with an asyncio.Semaphore capping calls in flight) keeps us under what the customer's service allows. Retries with back-off (tenacity) handle the case where it is busy or down anyway, including its "too many requests" replies. Retrying and limiting are different jobs, and the module teaches both. Module 3's fakes test all of this offline.
-- **Module 5 · Serving it.** The code becomes a FastAPI service other systems can call. It has request and response models from Module 2, a simple API-key check, structured logs and a health check.
-- **Module 6 · Capstone (advanced).** The housekeeping and maintenance log for a synthetic hotel group, acme-hotels. It is a FastAPI service with a SQLite store (SQLAlchemy 2), validation, tests, a CI workflow and a written handover note for the customer's team. This is project 5 of the hotels portfolio in iCode HQ.
+**Module 0 · Start here.** The opening and a first exercise that shows the problem. A ten-line script reads hotel maintenance reports and breaks on three realistic inputs: a missing room number, a room that does not exist, and a report in capital letters with no urgency.
 
-Each module uses the one before it: the project from Module 1 holds the models from Module 2, which Module 3 tests. Module 4 adds calls tested with Module 3's fakes, Module 5 serves them, and Module 6 puts it all together for a customer.
+**Module 1 · A real project.** It answers "it works on my machine".
+- Lay out the project and install it with uv.
+- Lint and format it with ruff.
+- Add type hints and check them with mypy.
+
+**Module 2 · Data you can trust.** Module 1 checks our code, not the data that arrives from outside.
+- Pydantic models, field rules and custom validators.
+- Clear errors for bad input, without leaking internals.
+- Settings and secrets from the environment, with pydantic-settings, never in the code.
+
+**Module 3 · Tested code.** Learners have run tests since step 0.1. This is where they start writing their own.
+- pytest, fixtures and parametrised cases.
+- Fakes for other systems, with httpx.MockTransport.
+- Property-based tests with Hypothesis on the validation from Module 2.
+- What coverage (the share of code the tests run) does and does not prove.
+
+**Module 4 · Talking to other systems.** Real reports come with a booking system and a staff rota behind them.
+- httpx calls, and the four timeouts httpx applies to each call: connect, read, write and waiting for a pool connection.
+- Running many calls at once with async, and capping how many are in flight with an asyncio.Semaphore.
+- A rate limit of calls per second with aiolimiter. Every retry goes through the limiter again.
+- Retries with tenacity:
+  - which errors are retried: connection errors, timeouts, 429 "too many requests" and 503 "service unavailable";
+  - which are not: other 4xx errors, which mean the request itself is wrong;
+  - back-off with jitter, honouring the service's `Retry-After` header with a custom wait;
+  - one overall deadline for all the attempts together.
+- Why a call that changes data, such as a POST, is retried only with an idempotency key (a unique id that lets the service spot a repeat).
+
+**Module 5 · Serving it.** The code becomes a service that other systems can call.
+- A FastAPI service with request and response models from Module 2, and its generated OpenAPI description (a machine-readable list of its endpoints).
+- FastAPI dependencies, and an API-key check that compares keys with `secrets.compare_digest` and loads the key from settings.
+- Structured logs with structlog, and a health check (an endpoint that says whether the service is working).
+
+**Module 6 · Capstone (advanced): the acme-hotels maintenance log.** This builds the service behind our hotels portfolio project 5, the housekeeping and maintenance log for a synthetic hotel group. Staff report a problem, the system records it as a job (room, issue, urgency), the duty manager assigns it, and a daily summary shows what is still open. A report that is unclear is marked for a person to check.
+
+The capstone uses every module before it:
+- **Job records:** stored in SQLite with SQLAlchemy 2 (sync), with migrations (Alembic) so the customer's team can change the schema later.
+- **Set statuses:** reported, assigned, in progress and done. A wrong move is refused.
+- **Safe to repeat:** creating a job carries an idempotency key, so two staff reporting the same leak make one job.
+- **No lost updates:** when two managers assign the same job at once, one is refused. This uses optimistic locking: a version number on each job.
+- **Who is on shift:** the service calls the staff rota system, a fake from Module 3, with the timeouts, limits and retries from Module 4.
+- **Permissions:** staff and the duty manager can do different things.
+- **Audit trail:** every change is recorded.
+- **The daily summary:** it handles shifts that cross midnight and the clock changes.
+- **Delivery:** a CI workflow that runs the checks on every change (continuous integration), and a written handover note for the customer's team.
+
+**Not built here:**
+- turning a free-text or voice report into a job with a language model: course 2 of the track (planned);
+- containers and deploying the service: course 7 (planned);
+- a front end: not in this track.
+
+The capstone runs on a laptop with `uv run`.
 
 ## Ends with
 
-A working, tested and documented service for a realistic customer, which the learner can show a hiring manager.
+A working, tested and documented service for a realistic customer. The learner can show it to a hiring manager.
 
 ## Next
 
-- **Course 2 of the track (planned), Calling frontier models in production:** adds a language model to the capstone service. It uses its validation, tests, retries and API.
-- **[LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course):** its structured output and "running it as a service" lessons build on Modules 2 and 5.
+- **Course 2 of the track (planned), Calling frontier models in production:** its capstone is the acme-hotels guest message assistant, hotels portfolio project 1. It reuses this course's validation, test fakes, retry and limit code, and the shape of the service.
+- **[LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course):** comes later in the track. Once this course is live, a planned pull request there links lessons 3 and 15 back to Modules 2 and 5.
 
 ## What's new here
 
-The comparison covers every course in the iCode catalogue.
+The comparison covers every course in the iCode catalogue. Facts that another course already explains are linked, not taught again, with one exception: this course comes first in the track, so it owns the engineering basics, and later courses link back to it.
 
-| Module | Builds on | New? |
+| Module | Already taught elsewhere | What this course owns or adds |
 |---|---|---|
-| 0 to 5 | — | New: no course in the catalogue teaches production Python engineering |
-| 6 | Modules 1 to 5 | New. LangChain lesson 15 serves an agent; this capstone serves plain code first, so the engineering is learned before any AI is added |
+| 1 | Homer AI, appendix "Other tools": `uv sync`, `uv run`, `uv add`, `pyproject.toml`, `uv.lock`, `ruff check` and `ruff format` | Owns the project basics for the track. Adds mypy and type hints, and checks both in a step's tests. Links Homer AI's appendix for its notebook set-up |
+| 2 | LangChain lesson 3, structured output: a Pydantic `BaseModel` and handling `ValidationError` | Owns validation as engineering: field rules, custom validators, safe error messages, and settings and secrets. LangChain lesson 3 then links back here |
+| 3 | LangChain lesson 7 (pytest fixtures) and lesson 13 (testing with scripted fakes) | Owns writing tests: parametrised cases, fakes of other systems with httpx.MockTransport, Hypothesis, and what coverage proves. Links lesson 13 for testing model behaviour |
+| 4 | LangChain lesson 12: `async def`, the event loop and `asyncio.timeout` | Owns calling other systems: httpx timeouts, rate limits, retries, deadlines and idempotency. Links lesson 12 for MCP |
+| 5 | LangChain lesson 15, running a service: health check, request checks, body-size limits, safe JSON errors and in-memory tests | Owns FastAPI, dependencies, the API-key check, OpenAPI and structlog. Links lesson 15 for body-size limits and safe error replies, rather than teaching them twice |
+| 6 | — | New: an advanced, realistic service for a customer, before any AI is added |
 
 ## Libraries
 
-uv, ruff, mypy, Pydantic v2, pydantic-settings, pytest, pytest-cov, httpx, aiolimiter, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy 2. All are free and run on a laptop. No step costs money.
+uv, ruff, mypy, Pydantic v2, pydantic-settings, pytest, pytest-cov, Hypothesis, httpx, aiolimiter, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy 2 and Alembic. All are free and run on a laptop. No step costs money.
