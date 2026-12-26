@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Type hints, checked by mypy",
+  "description": "Add type hints to untyped code, turn on mypy's strict mode, and let it find a room that may not exist and a misspelt urgency, before any test or guest does.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Turn on strict mode in pyproject.toml, add hints and fix what mypy finds in main.py, implement engineer_round, then run the tests."
+}

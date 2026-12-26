@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Lint and format with ruff",
+  "description": "Turn on the ruff rules that find real bugs in a colleague's code (a shared default list and a bare except), fix them rather than silence them, and format the code so ruff format --check passes.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Add the missing rules in pyproject.toml, fix what ruff finds in main.py, implement handover_lines, then run the tests."
+}

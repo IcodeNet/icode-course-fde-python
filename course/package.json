@@ -1,8 +1,8 @@
 {
-  "name": "icode-course",
+  "name": "icode-course-fde-python",
   "private": true,
   "type": "module",
-  "description": "Icode Workshop course.",
+  "description": "Icode Workshop course: production Python for AI engineers, with a synthetic hotel group, offline and free.",
   "engines": {
     "node": ">=22.13.0"
   },
@@ -15,15 +15,12 @@
     "validate": "node icode/run.mjs validate",
     "certificate": "node icode/run.mjs certificate",
     "learn:write": "node icode/learn.mjs write",
-    "typecheck": "tsc -p tsconfig.json",
     "test": "node icode/acceptance.mjs",
-    "test:browser": "node icode/browser.mjs",
-    "test:tools": "vitest run --dir icode --testTimeout=60000"
+    "test:tools": "vitest run --dir icode --testTimeout=60000",
+    "setup:python": "node icode/python-env.mjs setup",
+    "doctor:python": "node icode/python-env.mjs doctor"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "^22.10.0",
-    "typescript": "^7.0.0",
     "vitest": "5.1.2"
   }
 }
