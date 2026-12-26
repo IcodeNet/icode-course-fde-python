@@ -34,7 +34,7 @@ Learners see step numbers (1.1, 1.2 and so on). Each module ends with a recap.
 - **Module 1 · A real project.** The script becomes a project that installs the same way everywhere (uv). It is formatted and linted (ruff), and its type hints are checked (mypy). This answers "it works on my machine".
 - **Module 2 · Data you can trust.** Module 1 checks our code, but not the data arriving from outside. Pydantic models validate a request and return clear errors for bad input. Settings and secrets come from the environment (pydantic-settings), never from the code.
 - **Module 3 · Tested code.** We now trust the data, but not the behaviour. pytest, fixtures and parametrised cases are added, with fakes for outside services and coverage that means something. Every later module adds tests in this style.
-- **Module 4 · Talking to other systems.** Real requests come from a booking system and a staff rota. httpx calls them, async runs many calls at once, and timeouts, retries and rate limits (tenacity) cover the case where a service is slow or down. Module 3's fakes test all of this offline.
+- **Module 4 · Talking to other systems.** Real requests come from a booking system and a staff rota. httpx calls them and async runs many calls at once. Timeouts stop a slow call from hanging. A rate limit (aiolimiter, with an asyncio.Semaphore capping calls in flight) keeps us under what the customer's service allows. Retries with back-off (tenacity) handle the case where it is busy or down anyway, including its "too many requests" replies. Retrying and limiting are different jobs, and the module teaches both. Module 3's fakes test all of this offline.
 - **Module 5 · Serving it.** The code becomes a FastAPI service other systems can call. It has request and response models from Module 2, a simple API-key check, structured logs and a health check.
 - **Module 6 · Capstone (advanced).** The housekeeping and maintenance log for a synthetic hotel group, acme-hotels. It is a FastAPI service with a SQLite store (SQLAlchemy 2), validation, tests, a CI workflow and a written handover note for the customer's team. This is project 5 of the hotels portfolio in iCode HQ.
 
@@ -51,7 +51,7 @@ A working, tested and documented service for a realistic customer, which the lea
 
 ## What's new here
 
-Checked against every course in the iCode catalogue on 26 Dec 2026.
+The comparison covers every course in the iCode catalogue.
 
 | Module | Builds on | New? |
 |---|---|---|
@@ -60,4 +60,4 @@ Checked against every course in the iCode catalogue on 26 Dec 2026.
 
 ## Libraries
 
-uv, ruff, mypy, Pydantic v2, pydantic-settings, pytest, pytest-cov, httpx, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy 2. All are free and run on a laptop. No step costs money.
+uv, ruff, mypy, Pydantic v2, pydantic-settings, pytest, pytest-cov, httpx, aiolimiter, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy 2. All are free and run on a laptop. No step costs money.
