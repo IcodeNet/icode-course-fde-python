@@ -7,10 +7,13 @@ requires-python = ">=3.12"
 # Exact versions: every learner and CI run the same releases. requirements.lock pins the transitive packages too.
 # `npm run setup` installs them into course/.venv, so the learner installs nothing else by hand.
 dependencies = [
+  "httpx==0.29.0",
+  "hypothesis==6.179.0",
   "mypy==2.5.0",
   "pydantic==2.14.4",
   "pydantic-settings==2.16.4",
   "pytest==9.2.0",
+  "pytest-cov==7.1.0",
   "ruff==0.17.8",
   "uv==0.14.0",
 ]
