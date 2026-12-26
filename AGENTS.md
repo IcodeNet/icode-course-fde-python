@@ -1,8 +1,7 @@
 # AGENTS.md: repository rules for AI coding agents
 
 ## Mission
-<!-- Replace with the course's mission: its subject, who it is for, and what a learner builds. -->
-Build **<course title>** as an Icode Workshop course in `course/`: every step connects a concept, check questions, working code and automated tests, and every claim in a lesson is backed by a source or a test.
+Build **Production Python for AI engineers** as an Icode Workshop course in `course/`, for people who know basic Python and want to write it the way production AI teams do. It is course 1 of the forward deployed AI engineer track. A learner makes an installable project with uv, checks it with ruff and mypy, validates data with Pydantic, writes tests with fakes and Hypothesis, calls other systems with timeouts, limits and retries, serves a FastAPI service, and ends with the acme-hotels maintenance log, a service for a synthetic hotel group. Every step connects a concept, check questions, working code and automated tests, and every claim in a lesson is backed by a source or a test. The reviewed plan is [`docs/course-plan.md`](docs/course-plan.md).
 
 ## Source of truth
 - This file holds durable repository rules, not chat history.
@@ -11,10 +10,11 @@ Build **<course title>** as an Icode Workshop course in `course/`: every step co
 - Do not invent decisions. When instructions conflict, ask rather than silently changing scope.
 
 ## Course structure
-- `course/` is a standalone npm project. The engine is pinned by commit in `course/icode/engine.json`; change the pin only in its own reviewed PR, after `npm test` and `npm run test:browser` pass on the new commit.
-- Modules are listed in `course/course.json`. Each module is a block of two-digit step IDs and ends with exactly one recap step. Module 0 may be a single opening step with no recap.
-- Each step folder holds `lab.json`, `README.md`, `problem/` (failing starter and tests) and `solution/` (passing). The test files are identical in both. Step logic stays inside its step.
-- TypeScript strict mode, Vitest. Add dependencies only when a step needs them.
+- `course/` is a standalone npm project. The engine is pinned by commit in `course/icode/engine.json`; change the pin only in its own reviewed PR, after `npm test` passes on the new commit.
+- Modules are listed in `course/course.json`. Folder IDs: a block per module, ascending, recap last; never reuse an ID a published course has used, so gaps are fine. Each module owns the block `M0`–`M9`, where M is its number (Module 1 owns `10`–`19`, Module 2 owns `20`–`29`), and a new course starts Module 0 at `01`. Learners see module and step numbers (`0.1`, `1.2`), never folder IDs, so lessons and docs write a step as step 1.2. Once a course is published, keep its step IDs. Step IDs rise in order within a module; only the recap may sit out of order. Never reuse an ID a published course has used. To add a step later, pick an unused ID that keeps the order. Numbering steps with spare IDs between them (for example `10`, `12`, `14`) leaves room. See [`docs/authoring.md`](docs/authoring.md).
+- Each step folder holds `lab.json` (`"runtime": "python"`, `"entry": "main.py"`), `README.md`, `problem/` (failing starter and tests) and `solution/` (passing). Each holds `main.py`, `test_main.py` and `pytest.ini`; the test files and `pytest.ini` are identical in both. Step logic stays inside its step.
+- The course is Python, with one track, `python`. The repository root's `pyproject.toml` pins the course's tools exactly (pytest, uv, ruff and mypy), and `requirements.lock` pins everything (regenerate it with `uv pip compile pyproject.toml --universal --python-version 3.12 -o requirements.lock`). `npm run setup` installs them into `course/.venv` (`course/icode/python-env.mjs`), so the learner installs nothing else by hand. `tests/` holds the repository's own tests: pins, the shape of every step, and the tool behaviour that lessons describe, checked with the real tools. Add dependencies only when a step needs them.
+- Steps that teach a tool run it in their tests on the learner's code (`sys.executable -m ruff`, `-m mypy`, `-m uv`), with no network: no test runs `uv add`.
 
 ## Opening
 Every course opens with Module 0, before any lesson. Its first step states the goal, says who the course is for and what they need first, explains the main terms in plain English and how they differ, shows how the lessons lead to the goal, and shows where the course fits on the path to becoming an AI engineer. Three paragraphs start with **The goal.**, **The main terms.** and **Where this course fits.**, and `npm test` fails without them. The course home page, `course/exercises/README.md`, gives the same three in short: the workshop shows it above the outline, before the learner opens any step. Write both first, not last. Keep the links to the video that shows how Icode Workshop works, in both places: they play in the browser. A link to a video file on github.com does not play.
@@ -25,6 +25,8 @@ When a course needs a program that `npm run setup` does not install, such as Oll
 Suggested order: [Homer AI](https://github.com/IcodeNet/homer-ai) → [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering) → [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) → [AI Agents and Evals](https://github.com/IcodeNet/icode-course-agents-evals) → [Azure AI Search for Apps and Agents](https://github.com/IcodeNet/senior-ai-engineer-labs).
 
 Say which course comes before yours and which comes after. If you are not sure, ask. Name a course that does not exist yet only as planned, without a link.
+
+This course is course 1 of the forward deployed AI engineer track, so nothing on the track comes before it. Course 2, Calling frontier models in production, is planned and comes next; courses 3 to 8 are planned too. [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) comes later on the path. [Homer AI](https://github.com/IcodeNet/homer-ai)'s toolbox appendix already introduces uv and ruff: link it, and do not teach it again.
 
 ## Plan a course from these examples
 Before you write any lesson, write the plan of the course in the shape below and check it against the examples. Each one turns a request into a structure that fits the path to becoming an AI engineer.
@@ -113,4 +115,4 @@ Every hands-on step is written in this order:
 - Before a course is listed, it passes the learner review in `docs/learner-review-rubric.md`, with every finding fixed or recorded as a decision.
 
 ## Definition of done
-A step is done when its lesson, check questions, starter, tests, solution and recap entry exist; `npm run validate`, `npm run typecheck`, `npm test` and `npm run test:browser` pass; its links pass the link check; and any cost is documented.
+A step is done when its lesson, check questions, starter, tests, solution and recap entry exist; `npm run validate`, `npm test` and `npm run test:tools` pass, and so do the repository's own `pytest`, `ruff check .` and `ruff format --check .` (run from the repository root with `course/.venv`); its links pass the link check; and any cost is documented.

@@ -4,9 +4,12 @@ coverage/
 .env
 .env.*
 !.env.example
-*.tsbuildinfo
 links-*.json
 links-summary.txt
 canary.txt
-playwright-report/
-test-results/
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/
+.ruff_cache/
+.mypy_cache/

@@ -1,0 +1,37 @@
+[project]
+name = "icode-course-fde-python"
+version = "0.1.0"
+description = "Course: production Python for AI engineers, with a synthetic hotel group."
+readme = "README.md"
+requires-python = ">=3.12"
+# Exact versions: every learner and CI run the same releases. requirements.lock pins the transitive packages too.
+# `npm run setup` installs them into course/.venv, so the learner installs nothing else by hand.
+dependencies = [
+  "mypy==2.5.0",
+  "pytest==9.2.0",
+  "ruff==0.17.8",
+  "uv==0.14.0",
+]
+
+[tool.pytest.ini_options]
+# The repository's own tests (pins, and the shape of every step). Each lesson's tests run from its own folder, through Icode Workshop.
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# Step 1.2's starter breaks ruff's rules on purpose: finding and fixing them is the exercise. Its tests run ruff on the
+# learner's copy, and tests/test_steps.py checks that ruff finds exactly the problems the lesson names.
+extend-exclude = ["course/.icode", "course/.workshop", "course/.venv", "course/exercises/12/problem"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+# Each lesson's tests import the lesson's own main.py.
+known-first-party = ["main"]
+
+[tool.ruff.lint.per-file-ignores]
+# A starter imports what its solution needs, before the learner writes the code that uses it.
+"course/exercises/*/problem/*.py" = ["F401"]

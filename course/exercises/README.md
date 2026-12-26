@@ -1,21 +1,32 @@
-This is the course home page, the first thing a learner sees. Say in one or two sentences which problem the course solves. Keep the page short, so that the outline below stays in view. Step 01 explains everything in full.
+Most of an AI engineer's work is ordinary software: reading a customer's data, checking it, calling other systems, handling failures, testing and serving an API. Code that makes a model answer once often breaks on the first bad input, slow service or second user. This course teaches that software as engineering, in Python, before any AI is added, on a synthetic hotel group, offline and at no cost.
 
-**The goal.** Say in one sentence what the learner can do at the end.
+**The goal.** Write Python the way production AI teams do: an installable project, typed and checked code, validated data, real tests, calls to other systems with timeouts, limits and retries, and a small API service that a customer's team can take over.
 
 **The main terms.**
 
 | Term | The question it answers |
 |---|---|
-| First term | Replace with a plain question |
-| Second term | Replace with a plain question |
+| Type hint | What kind of value does this name hold, and does the code agree? |
+| Lint | Does the code contain a known mistake or an untidy pattern? |
+| Validation | Is the data that arrived the right shape, with the right values? |
+| Test, fixture and fake | Does the code do what we decided, without needing the real outside service? |
+| Async, rate limit and retry with back-off | How do we wait for many slow calls at once, never overload a system, and try again safely after a failure? |
+| API service | How do other programs call our code over HTTP? |
 
-**Where this course fits.** Show the path to becoming an AI engineer, with this course on it.
+**Where this course fits.** It is course 1 of the forward deployed AI engineer track: engineers who build AI systems inside a customer's organisation and stay until the customer's team runs them.
 
-1. The course before, with a link: what it gives the learner.
-2. **This course:** what it adds.
-3. The course after, with a link: what it builds on top.
+1. **This course:** the engineering under every AI system.
+2. Calling frontier models in production (planned).
+3. MCP servers and agent skills for customer systems (planned).
+4. Retrieval in the enterprise (planned).
+5. Eval gates and production monitoring (planned).
+6. Data pipelines for AI (planned).
+7. Ship it in the customer's environment (planned).
+8. The field engagement capstone (planned).
 
-**Before you start:** say what the learner needs to know and install, with a link for each program and the command that checks it.
+Later on the path, [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents that use tools.
+
+**Before you start:** you need basic Python, and Python 3.12 or later from [python.org](https://www.python.org/downloads/) (`python3 --version` checks it). `npm run setup` installs pytest, uv, ruff and mypy into the course's own environment, and `npm run doctor` checks them. Step 0.1, **Start here**, explains everything in full.
 
 **Not sure what is set up?** Run `npm run help` in the `course` folder. It shows what is done, explains each step and gives the next command. It changes nothing.
 

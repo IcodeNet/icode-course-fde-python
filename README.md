@@ -1,70 +1,87 @@
-# iCode Academy course template
+# Production Python for AI engineers
 
-The starting point for every iCode Academy course. A course made from this template runs in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop): each step teaches a concept, checks understanding with explained questions, then proves it hands-on with a failing starter, tests and a reference solution.
+AI engineers spend most of their time on ordinary software: reading a customer's data, checking it, calling other systems, handling failures, testing and serving an API. Many people who come to AI from notebooks or scripts can make a model answer once, and their code breaks on the first bad input, slow service or second user. This course teaches that software as engineering in its own right, in Python, before any AI is added.
 
-The template holds:
+**The goal:** write Python the way production AI teams do: a project anyone can install the same way, typed and checked code, validated data, tests that fail when the behaviour breaks, calls to other systems with timeouts, limits and retries, and a small API service that a customer's team can run and take over.
 
-| Path | What it is |
-|---|---|
-| [`course/`](course/) | The course: `course.json`, four example steps in `exercises/`, and the runner scripts in `icode/` with the engine pinned in `icode/engine.json` |
-| [`docs/authoring.md`](docs/authoring.md) | How to add modules, steps and recaps, mark a paid step, and publish |
-| [`docs/learner-review-rubric.md`](docs/learner-review-rubric.md) | The review a course passes before it is listed |
-| [`AGENTS.md`](AGENTS.md) | Rules for AI agents working on a course |
-| [`.github/workflows/`](.github/workflows/) | CI (`verify` and `course`) and link health |
-| [`scripts/`](scripts/) | The link checker, its tests, allowlist and expected titles |
-| [`.devcontainer/`](.devcontainer/) | A GitHub Codespaces set-up that installs and starts the workshop |
+**Who it is for:** people who know basic Python (variables, functions, lists, dictionaries, loops and `if`) and can use a terminal and git at a basic level. No AI knowledge is needed.
 
-## Start a new course
+**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/) and [mypy](https://mypy.readthedocs.io/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
 
-Name the repository `icode-course-<slug>`, for example `icode-course-agentic-engineering`.
+Every lesson connects a concept, the theory with links to official sources, check questions with explained answers, and a coding task with tests, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop), the course engine. The reviewed plan of the whole course is [`docs/course-plan.md`](docs/course-plan.md).
 
-- On GitHub: open this repository and choose **Use this template**, then **Create a new repository**.
-- Or with the GitHub CLI:
+## The lessons
 
-  ```sh
-  gh repo create IcodeNet/icode-course-<slug> --template IcodeNet/icode-course-template --public --clone
-  ```
+| # | Lesson | The idea | You build | Status |
+|---|---|---|---|---|
+| 0.1 | Start here | The goal, the main terms and the path | A check that this computer has the tools Module 1 uses, comparing versions as numbers | Written |
+| 0.2 | A ten-line script meets real reports | Code that trusts the shape of typed data breaks on a missing room, a room that does not exist and a report in capitals | A reader that keeps every good report and sets the unclear ones aside, with a reason | Written |
+| 0.3 | Recap | What Module 0 solved | | Written |
+| 1.1 | A project anyone can install, with uv | `pyproject.toml` and `uv.lock`, the src layout, dev groups, a stale lock | The acme-maintenance project, and a check that its lock file is in step | Written |
+| 1.2 | Lint and format with ruff | Rule families, fixing rather than silencing, one layout | A colleague's handover list with its two hidden bugs found and fixed | Written |
+| 1.3 | Type hints, checked by mypy | `X \| None`, narrowing, `Literal`, strict mode | Directions for the engineer's round that handle a room that does not exist | Written |
+| 1.4 | Recap | What Module 1 solved | | Written |
+| – | Module 2 · Data you can trust | Pydantic models, safe error messages, settings and secrets | | Planned |
+| – | Module 3 · Tested code | pytest, fakes with httpx.MockTransport, Hypothesis, coverage | | Planned |
+| – | Module 4 · Talking to other systems | httpx timeouts, async, rate limits, retries, idempotency | | Planned |
+| – | Module 5 · Serving it | FastAPI, an API-key check, safe errors, in-memory tests, structlog | | Planned |
+| – | Module 6 · Capstone (advanced) | The acme-hotels maintenance log, a service for a customer | | Planned |
 
-  Use `--private` for a paid course.
+The # column is the step number that the workshop shows: the module, a dot, and the step's place in the module. Planned modules get their numbers when they are written.
 
-Then work through the checklist below, and replace the example steps with your own (see [`docs/authoring.md`](docs/authoring.md)).
+## Where this course fits
 
-### What to change
+It is course 1 of the **forward deployed AI engineer** track. A forward deployed engineer works inside a customer's organisation: they find the problem, build a working AI system, take it into production and stay until the customer's team has adopted it.
 
-- [ ] **README:** replace everything above **Learner quick start** with the course's own introduction: its title, what a learner builds, a module table and the Codespaces badge pointing at the new repository. The template's own sections, this checklist included, stay in the template.
-- [ ] **Title:** `title` in `course/course.json` and `name` in `.devcontainer/devcontainer.json`.
-- [ ] **Package name:** `name` and `description` in `course/package.json` (`icode-course-<slug>`), and `name` in `course/package-lock.json` (edit both by hand).
-- [ ] **Repository URL:** after the README step above, replace every remaining match of `git grep icode-course-template` with the new repository's name. That covers `repository` in `course/course.json` (the workshop's "Report a problem" flag opens issues there), the Issues link in the README, and `KNOWN_SIGN_IN` in `scripts/check-links.mjs` with the URLs in `scripts/check-links.test.mjs`, which must change together for the tests to pass.
-- [ ] **Licence:** this template is MIT. A free course keeps `LICENSE` and its copyright line. A paid course replaces `LICENSE` with its commercial licence before anything is published, and its repository stays private.
-- [ ] **Mission:** the mission section of `AGENTS.md`.
-- [ ] **Opening:** write step `01` first. It states the goal, explains the main terms and shows where the course fits. Then write the course home page, `course/exercises/README.md`, as a short version of it. `npm test` fails without those three paragraphs in both, and the learner review starts with them. The test cannot tell your text from the placeholder, so read it yourself.
-- [ ] **Example steps:** replace steps `01`–`04` and their modules in `course/course.json`. Every example file says it is the example to replace.
-- [ ] **Learner review:** run [`docs/learner-review-rubric.md`](docs/learner-review-rubric.md) before the course is listed.
+1. **This course:** the engineering under every AI system.
+2. Calling frontier models in production (planned): its capstone, the acme-hotels guest message assistant, reuses this course's validation, test fakes, retry and limit code, and the shape of the service.
+3. MCP servers and agent skills for customer systems (planned).
+4. Retrieval in the enterprise (planned).
+5. Eval gates and production monitoring (planned).
+6. Data pipelines for AI (planned).
+7. Ship it in the customer's environment (planned).
+8. The field engagement capstone (planned).
 
-## Learner quick start
+Later on the path, [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents that use tools.
 
-Runs on your own machine, or in a GitHub codespace.
+## What you need
 
-**Prerequisites:** Node.js 22.13 or later, with npm, and Git.
+- **Python 3.12 or later**, from [python.org](https://www.python.org/downloads/).
+- **Node.js 22.13 or later**, with npm. You write Python; Node.js runs Icode Workshop.
+- **Git.**
+- **The internet once in step 1.1**, for `uv add`. The tests never need it.
+
+## Start
+
+```sh
+git clone https://github.com/IcodeNet/icode-course-fde-python.git
+cd icode-course-fde-python/course
+npm run help     # shows the set-up step by step; it only looks, so run it whenever you are unsure
+npm run setup    # installs the course engine and a private Python environment in course/.venv
+npm run doctor   # checks the engine, Node.js, Python, and the uv, ruff and mypy commands
+npm start        # opens the workshop at http://127.0.0.1:5173
+```
+
+Run every `npm` command in the `course` folder. `npm run setup` installs the exact package versions from `requirements.lock` into a virtual environment, a private folder of Python packages, so nothing is installed system-wide.
+
+Pick a lesson, edit **Your code**, then choose **Run tests**. Your work is saved in `course/.workshop/`, which git ignores. **Reset your code to the starter** brings the starter back and keeps a backup.
+
+Each lesson has commands to run yourself, in the step's own folder:
 
 ```sh
 cd course
-npm run help     # shows the set-up step by step; it only looks, so run it whenever you are unsure
-npm run setup   # installs the pinned Icode engine and the course dependencies
-npm start       # opens the workshop at http://127.0.0.1:5173
+source .venv/bin/activate                          # Windows: .venv\Scripts\activate
+cd .workshop/tracks/python/playgrounds/10          # the step's folder: 10 for step 1.1
+uv lock --check
 ```
 
-Pick a lesson, edit **Your code**, then **Run tests**. Your work and progress are saved in `course/.workshop/` (git-ignored); **Reset your code to the starter** restores the starter and keeps a backup.
-
-To update, run `git pull && npm start` in `course/`. Every course command except `npm run setup` checks the engine checkout in `course/.icode/engine` against the pin in `course/icode/engine.json`, and moves it there first when they differ. Local changes in the engine checkout are never discarded. `ICODE_SKIP_ENGINE_CHECK=1` runs the engine as it is, with a warning, and `ICODE_ENGINE_DIR=/path/to/Icode-workshop` uses a local engine checkout instead.
+The folder is the step's ID; [`docs/authoring.md`](docs/authoring.md#reserved-ids) lists every ID with its step number.
 
 ### Run it in the cloud (GitHub Codespaces)
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/IcodeNet/icode-course-template)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/IcodeNet/icode-course-fde-python)
 
-The dev container comes with Node.js 22 and Git. When the codespace is created it runs `cd course && npm run setup`; each time a client attaches, the workshop starts in a terminal of its own and opens in a browser tab (port 5173, labelled **Workshop**). If it doesn't start, run `cd course && npm start`. Keep the forwarded ports private, the default. If a lesson app or diagram stays blank, open the **Workshop sandbox** port (4318) once from the **Ports** panel, then reload the workshop.
-
-A codespace runs under your own GitHub account and uses its monthly allowance ([how Codespaces use is measured](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)). Stop it when you take a break and delete it when you finish, after pushing your work: your progress in `course/.workshop/` lives in the codespace, not in git.
+The dev container comes with Node.js 22, Python 3.12 and Git. When the codespace is created it runs `cd course && npm run setup`; each time a client attaches, the workshop starts and opens in a browser tab (port 5173). Keep the forwarded ports private, the default. A codespace runs under your own GitHub account and uses its monthly allowance ([how Codespaces use is measured](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)). Stop it when you take a break. Your progress in `course/.workshop/` lives in the codespace, not in git, so pushing does not save it, and deleting the codespace deletes your progress. Before you delete it, download that folder or copy the files you want to keep.
 
 ## Course commands
 
@@ -73,29 +90,29 @@ From `course/`:
 | Command | What it does |
 |---|---|
 | `npm run help` | A set-up tutorial in the terminal: shows what is done, explains each step and gives the next command. It changes nothing |
-| `npm run setup` | Clones the pinned engine into `.icode/engine`, installs it and the course dependencies |
-| `npm run doctor` | Checks Node.js, npm and the course dependencies |
-| `npm start` | Starts the workshop UI (5173) and its API (4317) |
-| `npm run typecheck` | Typechecks every starter and solution |
-| `npm run validate` | Checks the course structure, manifests and check questions |
-| `npm run certificate -- --name "Your name"` | Issues your certificate of completion once every hands-on step passes (also on the Finish page); `npm run certificate -- --verify <file>` checks one. It is a signed record on your machine: it shows the record is unchanged since it was signed by the key it names (compare its verification code with the one on the printed certificate), not who did the work. A hands-on step counts once its tests pass on Your code in the workbench; runs on the Starter or Solution tab do not count, and recaps have no tests |
-| `npm test` | Engine acceptance: every starter fails, every solution passes, and the learner journey works |
-| `npm run test:browser` | Drives the real workshop UI in Chromium (`npx playwright install chromium` first) |
-| `npm run test:tools` | Unit tests for the runner scripts in `icode/` |
+| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff and mypy |
+| `npm run doctor` | Checks the engine, Node.js, Python, the packages and the uv, ruff and mypy commands |
+| `npm start` | Starts the workshop |
+| `npm run validate` | Checks the course structure and the check questions |
+| `npm test` | Checks that every starter fails, every solution passes, and the learner journey works |
+| `npm run test:tools` | Unit tests for the course's runner scripts |
+| `npm run certificate -- --name "Your name"` | Issues a certificate once every coding task passes |
+
+From the repository root, with the course's environment active:
+
+| Command | What it does |
+|---|---|
+| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy and uv behave as the Module 1 lessons say |
+| `ruff check .` and `ruff format --check .` | Lint and layout checks of every starter and solution. Step 1.2's starter breaks the rules on purpose, so it is excluded |
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request:
-
-- **verify:** the repository scripts' unit tests (`node --test scripts/*.test.mjs`) and a JSON check of `course.json` and every `lab.json`;
-- **course:** setup, doctor, typecheck, the runner scripts' unit tests, validate, engine acceptance and browser acceptance, with the evidence uploaded as the `course-acceptance` artefact.
-
-`.github/workflows/links.yml` checks external links: on pull requests, the links in changed Markdown files (blocking); nightly, every link, with a PR for moved pages and an issue for dead ones. Microsoft Learn links are checked through the public Learn MCP server. Nothing merges automatically.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request: the link checker's unit tests and a JSON check of the manifests (`verify`), then set-up, lint, the repository tests, the runner scripts' tests, `validate` and the engine acceptance (`course`). Only one repository test, the stale lock check, reads the package index. [`.github/workflows/links.yml`](.github/workflows/links.yml) checks external links in changed Markdown files on pull requests, and every link every night.
 
 ## Reporting a problem
 
-In the workshop, the flag in each step header (**Report a problem with this step**) opens a new issue in the course repository with the step, track and versions filled in. You can also open one from [Issues](https://github.com/IcodeNet/icode-course-template/issues/new/choose). Never include keys, tokens or connection strings.
+In the workshop, the flag in each step header (**Report a problem with this step**) opens a new issue with the step and versions filled in. You can also open one from [Issues](https://github.com/IcodeNet/icode-course-fde-python/issues/new/choose). Never include keys, tokens or personal data.
 
 ## Licence
 
-[MIT](LICENSE), copyright iCode.net Limited. Paid courses replace this licence.
+[MIT](LICENSE), copyright iCode.net Limited.

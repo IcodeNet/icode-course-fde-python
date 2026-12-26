@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A project anyone can install, with uv",
+  "description": "Make the acme-maintenance project with uv: a package in the src layout, a dependency and a dev group, and a lock file. Then write a check of whether uv.lock is in step with pyproject.toml, and compare it with uv lock --check.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Make the project with uv in this folder, implement split_requirement and lock_problems in main.py, then run the tests."
+}
