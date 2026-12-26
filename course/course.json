@@ -9,7 +9,7 @@
       "title": "Python",
       "language": "Python",
       "runtime": "python",
-      "description": "Python 3.12 or later with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis and pytest-cov, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
+      "description": "Python 3.12 or later with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov and tenacity, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
       "setup": "setup:python",
       "doctor": "doctor:python",
       "requires": {
@@ -152,6 +152,54 @@
           "title": "Recap: what we learned",
           "steps": [
             "39"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-04-talking-to-other-systems",
+      "title": "Module 4 · Talking to other systems",
+      "exercises": [
+        {
+          "id": "timeouts-four-limits",
+          "title": "Timeouts: the four limits on every call",
+          "steps": [
+            "40"
+          ]
+        },
+        {
+          "id": "async-semaphore",
+          "title": "A week at once: async calls and a cap on how many are in flight",
+          "steps": [
+            "42"
+          ]
+        },
+        {
+          "id": "rate-limit-fake-clock",
+          "title": "A rate limit of our own, tested with a fake clock",
+          "steps": [
+            "44"
+          ]
+        },
+        {
+          "id": "retries-tenacity",
+          "title": "Retries with tenacity: back-off, jitter, Retry-After and a deadline",
+          "steps": [
+            "46"
+          ]
+        },
+        {
+          "id": "idempotency-key",
+          "title": "Safe to repeat: a POST retried with an idempotency key",
+          "steps": [
+            "48"
+          ]
+        },
+        {
+          "id": "module-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "49"
           ]
         }
       ]

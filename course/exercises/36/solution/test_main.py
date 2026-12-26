@@ -174,7 +174,8 @@ def run_mine(folder, bug=None, options=()):
     (folder / "pytest.ini").write_text("[pytest]\naddopts = -p no:cacheprovider\n", encoding="utf-8")
     if bug and bug.patch:
         (folder / "conftest.py").write_text(f"import main\n\n{bug.patch}\n", encoding="utf-8")
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    # The run's own coverage data file, in its folder, so that an outer coverage run's file is never mixed in.
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "COVERAGE_FILE": str(folder / ".coverage")}
     env.pop("PYTEST_ADDOPTS", None)
     command = [sys.executable, "-m", "pytest", "-q", *options, MINE.name]
     return subprocess.run(command, cwd=folder, env=env, capture_output=True, text=True, timeout=120, check=False)

@@ -121,7 +121,9 @@ def test_your_tests_never_skip_or_read_the_code():
 
 def test_your_tests_are_property_based():
     functions = [node for node in ast.walk(tree()) if isinstance(node, ast.FunctionDef)]
-    properties = [function for function in functions if "given" in decorator_names(function)]
+    # pytest collects only functions whose name starts with test, so a decorated helper is not a property test.
+    tests = [function for function in functions if function.name.startswith("test")]
+    properties = [function for function in tests if "given" in decorator_names(function)]
     assert len(properties) >= 3, "write at least three tests with @given, one for each property in the lesson"
 
 

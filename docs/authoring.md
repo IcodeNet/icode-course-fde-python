@@ -46,8 +46,14 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `34` | 3.3 | Property-based tests with Hypothesis |
 | `36` | 3.4 | What coverage proves, and what it does not |
 | `39` | 3.5 | Recap: what we learned (Module 3) |
+| `40` | 4.1 | Timeouts: the four limits on every call |
+| `42` | 4.2 | A week at once: async calls and a cap on how many are in flight |
+| `44` | 4.3 | A rate limit of our own, tested with a fake clock |
+| `46` | 4.4 | Retries with tenacity: back-off, jitter, Retry-After and a deadline |
+| `48` | 4.5 | Safe to repeat: a POST retried with an idempotency key |
+| `49` | 4.6 | Recap: what we learned (Module 4) |
 
-The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`, `21`, `23`, `25`–`28`, `31`, `33`, `35`, `37`, `38`) leave room for a step added later in the right place. Modules 4 to 6 take the blocks `40`–`49` to `60`–`69`.
+The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`, `21`, `23`, `25`–`28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`) leave room for a step added later in the right place. Modules 5 and 6 take the blocks `50`–`59` and `60`–`69`.
 
 ## Plan the course
 

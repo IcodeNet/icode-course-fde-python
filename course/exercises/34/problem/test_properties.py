@@ -40,7 +40,8 @@ def test_an_issue_of_letters_and_digits_is_accepted_as_sent(issue):
     raise NotImplementedError("Not implemented: test_an_issue_of_letters_and_digits_is_accepted_as_sent")
 
 
-# 3. For any of the `bodies`, sent as JSON text, answer gives 201 with a job, or 422 with errors: it never raises.
+# 3. For any of the `bodies`, sent as JSON text, answer gives 201 Created with a job, or 422 Unprocessable Content
+# with errors: it never raises.
 @given(bodies)
 def test_every_body_gets_a_job_or_a_list_of_problems_never_a_crash(body):
     raise NotImplementedError("Not implemented: test_every_body_gets_a_job_or_a_list_of_problems_never_a_crash")

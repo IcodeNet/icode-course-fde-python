@@ -22,7 +22,7 @@ def test_job_priority(good):
     raise NotImplementedError("Not implemented: test_job_priority")
 
 
-# 2. The good report becomes a job: status 201 and the report itself.
+# 2. The good report becomes a job: status 201 Created and the report itself.
 def test_a_good_report_becomes_a_job(good):
     raise NotImplementedError("Not implemented: test_a_good_report_becomes_a_job")
 
@@ -32,6 +32,6 @@ def test_an_urgency_in_any_capitals_is_read(good):
     raise NotImplementedError("Not implemented: test_an_urgency_in_any_capitals_is_read")
 
 
-# 4. Parametrised: each bad report gets 422 and exactly one problem, with its field and its words.
+# 4. Parametrised: each bad report gets 422 Unprocessable Content and exactly one problem, with its field and its words.
 def test_a_bad_report_gets_422_with_the_field_and_the_problem(good):
     raise NotImplementedError("Not implemented: test_a_bad_report_gets_422_with_the_field_and_the_problem")

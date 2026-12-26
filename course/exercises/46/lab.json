@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Retries with tenacity: back-off, jitter, Retry-After and a deadline",
+  "description": "Retry the rota call with tenacity only after failures that mean not now, wait with exponential back-off and full jitter or for the rota system's Retry-After, send every attempt through the rate limit, and stop at one 10-second deadline.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement retry_after_seconds, backoff and engineers_with_retries, then run the tests."
+}

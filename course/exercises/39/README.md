@@ -16,7 +16,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 
 - **The problem.** The code calls another team's system over the network. A test of it would be slow, would need that system, and could never make it fail on demand.
 - **Our approach.** The service's own client, `rota_client`, with an `httpx.MockTransport` as its transport. Each fake answers, raises `httpx.ReadTimeout`, returns 503 Service Unavailable or sends a web page, and records what it was sent, so the tests check the key, the day and the timeout as well. Every failure becomes one `RotaError`, never an empty list.
-- **In production?** Yes, and with a second kind of test as well: a contract test, which checks the fake's answers against the real system's published description of its API, so the fake cannot drift from it. Module 4 (planned) adds retries and limits to the same client, and Module 6 (planned) calls it from the capstone.
+- **In production?** Yes, and with a second kind of test as well: a contract test, which checks the fake's answers against the real system's published description of its API, so the fake cannot drift from it. Module 4 adds timeouts, limits and retries to the same client, and Module 6 (planned) calls it from the capstone.
 
 ### 3.3 · Property-based tests with Hypothesis
 
@@ -80,4 +80,4 @@ explanation: >-
 - [pytest-cov](https://pytest-cov.readthedocs.io/)
 - [LangChain and LangGraph, lesson 13: Testing and evaluation](https://github.com/IcodeNet/langchain-langgraph-course/blob/main/course/exercises/13/README.md), which tests an agent with a fake model and evaluates the real one
 
-**Next:** Module 4 (planned) talks to other systems for real: httpx timeouts, async calls, rate limits, retries and idempotency, on the rota client from step 3.2.
+**Next:** Module 4 talks to other systems for real, on the rota client from step 3.2: step 4.1 starts with the four timeouts on every call, then async calls, a rate limit, retries and idempotency keys.

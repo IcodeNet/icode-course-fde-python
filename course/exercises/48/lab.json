@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Safe to repeat: a POST retried with an idempotency key",
+  "description": "Call out an engineer with a POST to the rota system, send one idempotency key with every attempt so that a lost answer never calls out a second engineer, and retry a POST with no key only when it never left.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement call_out_once and call_out_engineer, with the key made once before the first attempt, then run the tests."
+}

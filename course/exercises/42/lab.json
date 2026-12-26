@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A week at once: async calls and a cap on how many are in flight",
+  "description": "Ask the rota system for seven days at once with httpx.AsyncClient and an asyncio.TaskGroup, never more than four calls in flight thanks to an asyncio.Semaphore, and turn a failed day into one RotaError.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement engineers_on_shift with await, then week_of_engineers with a semaphore and a TaskGroup, then run the tests."
+}

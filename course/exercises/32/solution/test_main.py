@@ -103,6 +103,12 @@ def test_an_answer_that_is_not_the_days_rota_becomes_a_rota_error(body):
     assert refusal(lambda request: httpx.Response(200, content=body)) == NOT_A_ROTA
 
 
+def test_a_body_that_cannot_be_decoded_becomes_a_rota_error():
+    # Content-Encoding: gzip says the body is compressed; these bytes are not, so httpx raises httpx.DecodingError.
+    headers = {"Content-Encoding": "gzip"}
+    assert refusal(lambda request: httpx.Response(200, content=b"not gzip", headers=headers)) == NOT_A_ROTA
+
+
 def test_a_rota_error_leaves_out_what_httpx_raised():
     def fake(request):
         raise httpx.ReadTimeout("spec", request=request)

@@ -20,7 +20,7 @@ Module 5   serving it: a FastAPI service, an API-key check, safe errors, logs an
 Module 6   capstone (advanced): the acme-hotels maintenance log, a service for a customer
 ```
 
-Modules 0 to 3 are written. Modules 4 to 6 are planned, in the order above: each one starts with what the module before it leaves unsolved.
+Modules 0 to 4 are written. Modules 5 and 6 are planned, in the order above: each one starts with what the module before it leaves unsolved.
 
 **New to Icode Workshop?** Watch how it works before you go on: the [short video](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-90s.mp4) (1 minute 24 seconds) or the [full tour](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-3min.mp4) (3 minutes 20 seconds). Both show how to read a lesson, run the tests, reset your code and compare it with the solution. They are filmed in another iCode course, so the lessons look different and the buttons are the same. The voice is AI-generated, and [captions](https://github.com/IcodeNet/Icode-workshop/tree/main/docs/video) are available.
 
@@ -49,7 +49,7 @@ How they differ:
 
 | Course | What it adds | Status |
 |---|---|---|
-| **1. Production Python for AI engineers (this course)** | The engineering under every AI system: projects, checks, validation, tests, calls to other systems and a service | Modules 0 and 1 written |
+| **1. Production Python for AI engineers (this course)** | The engineering under every AI system: projects, checks, validation, tests, calls to other systems and a service | Modules 0 to 4 written |
 | 2. Calling frontier models in production | Calling large hosted models safely, reusing this course's validation, fakes, retries and service | Planned |
 | 3. MCP servers and agent skills for customer systems | Giving agents safe access to a customer's systems | Planned |
 | 4. Retrieval in the enterprise | Finding the right passage in a customer's own documents | Planned |
