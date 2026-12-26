@@ -34,7 +34,7 @@ FastAPI reads the function's parameters to decide where each value comes from. A
 
 **One app per call to `create_app`.** The service is made by a function, an **app factory**, rather than a module-level `app = FastAPI()`. Each test makes a new service with an empty store, so no test sees another test's jobs, and the store can be passed in to look at afterwards. `uvicorn`, the program that serves the app to the network, calls the factory itself with `--factory`.
 
-**The store is in memory.** `JobStore` keeps the jobs in a dictionary, so they are gone when the service stops, and two copies of the service each have their own. That is enough to learn the endpoints. The capstone, Module 6 (planned), keeps them in a database.
+**The store is in memory.** `JobStore` keeps the jobs in a dictionary, so they are gone when the service stops, and two copies of the service each have their own. That is enough to learn the endpoints. The capstone, Module 6, keeps them in a database.
 
 ## Check questions
 

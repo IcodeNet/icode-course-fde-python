@@ -1,0 +1,4 @@
+# The maintenance service's CI workflow: every check, on every push and every pull request. In the service's own
+# repository it lives at .github/workflows/ci.yml, where GitHub Actions finds it. Write it here; the step's tests
+# read it as YAML, as GitHub does.
+name: CI

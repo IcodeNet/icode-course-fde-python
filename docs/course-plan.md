@@ -114,6 +114,17 @@ The audit trail and the daily summary's clock-change handling are stretch goals:
 
 The capstone runs on a laptop with `uv run`.
 
+As written, Module 6 follows this list in eight steps and a recap: the job records (6.1), migrations (6.2), the service on its database (6.3), idempotency keys (6.4), statuses and permissions (6.5), no lost updates with an audit trail (6.6), the daily summary (6.7) and the delivery (6.8). Choices made while writing it:
+- The audit trail and the clock changes are part of steps 6.6 and 6.7, with tests every learner passes, rather than stretch goals. Each takes a few lines, the summary's finished jobs come from the audit trail, and `zoneinfo` makes the 23- and 25-hour days easy to test, so leaving them out would leave the summary wrong twice a year.
+- Readiness asks the database: `/ready` turns false when the database cannot be read within a second, as step 5.5 says readiness should.
+- Permissions are one key per role, staff and the duty manager, compared with `secrets.compare_digest` as in step 5.2. Signing in each person with tokens is listed in the handover's known limits, since it needs an identity provider that the course does not run.
+- Optimistic locking sends the version in the JSON body and answers 409 Conflict, so the version is visible in every answer; the lesson names HTTP's own way, `ETag` and `If-Match` with 412 Precondition Failed. A wrong move is also 409 Conflict, with different words.
+- A report repeated with its key gets 201 Created with the same job as it is now (in step 6.4, the first answer exactly; the handover lists the difference once jobs move), and a key sent with another report is 422 Unprocessable Content, the two answers of step 4.5.
+- "Who is on shift" is the rota endpoint of Module 5, with `rota.py` unchanged; assigning a job does not check the rota, which the handover lists as a limit.
+- The Module 5 code that the capstone does not change (the report, safe errors, the request log) is given as `web.py`, the same in every step, so each lesson's `main.py` holds what that lesson changes.
+- The delivery adds a pre-flight check, `python main.py check`. The CI workflow is a file in the step's folder, `ci.yml`, because the workshop does not show hidden folders; in the learner's own repository it goes in `.github/workflows/`. The learner makes `uv.lock` with `uv lock`, which needs the internet once: a lock for the service is about 250 KB, too large to ship in the step.
+- Libraries beyond the list below: greenlet, which SQLAlchemy's async mode runs on and installs only as an extra, so it is pinned by name; tzdata, the time zone rules, for computers that have none of their own, such as Windows; and PyYAML, which the delivery's tests use to read the workflow as GitHub does.
+
 ## Ends with
 
 A working, tested and documented service for a realistic customer. The learner can show it to a hiring manager.
@@ -138,4 +149,4 @@ The comparison covers every course in the iCode catalogue. Facts that another co
 
 ## Libraries
 
-uv, ruff, mypy, Pydantic v2, pydantic-settings, pytest, pytest-cov, Hypothesis, httpx, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy 2 with aiosqlite, and Alembic. All are free and run on a laptop. No step costs money.
+uv, ruff, mypy, Pydantic v2, pydantic-settings, pytest, pytest-cov, Hypothesis, httpx, tenacity, FastAPI, uvicorn, structlog, SQLAlchemy 2 with aiosqlite and greenlet, Alembic, tzdata and PyYAML. All are free and run on a laptop. No step costs money.

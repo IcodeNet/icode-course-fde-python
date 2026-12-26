@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Migrations with Alembic: the schema as versioned scripts",
+  "description": "Make the jobs table with an Alembic migration from the async template, run it from code and from the terminal, go back with a downgrade, and check that the migrations and the models agree.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Write the first migration's upgrade and downgrade, implement alembic_config, migrate and drift, then run the tests and alembic upgrade head."
+}

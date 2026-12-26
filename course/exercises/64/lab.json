@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Statuses and permissions: a job's life, and who may move it",
+  "description": "Give a job its four statuses and the moves between them, refuse a wrong move with 409 Conflict, give staff and the duty manager a key each, and refuse a move a role may not make with 403 Forbidden.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement caller_role, check_move, move_job and change_status, then run the tests."
+}
