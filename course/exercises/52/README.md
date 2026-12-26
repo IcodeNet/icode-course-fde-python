@@ -24,7 +24,7 @@ Where does an endpoint get its settings, its store and its rota client? It could
 
 **The key comes from settings, never the code.** `service_api_key` is a `SecretStr` with at least 16 characters, read from `ACME_SERVICE_API_KEY` as in step 2.3, so it never prints and a short key stops the service at start-up.
 
-**One check for the whole router.** The endpoints live on an `APIRouter`, a group of endpoints that `create_app` adds to the app. `APIRouter(dependencies=[Security(require_api_key)])` runs the check before every endpoint on it, so a new endpoint cannot forget it. `Security` is `Depends` that also records the key in the OpenAPI description: `/docs` gets an **Authorize** button, and each endpoint shows that it needs the key. Step 5.5 adds a health check outside the router, which needs no key.
+**One check for the whole router.** The endpoints live on an `APIRouter`, a group of endpoints that `create_app` adds to the app. `APIRouter(dependencies=[Security(require_api_key)])` runs the check before every endpoint on it, so a new endpoint cannot forget it. `APIKeyHeader` is a **security scheme**, so any dependency that uses it records the key in the OpenAPI description: `/docs` gets an **Authorize** button, and each endpoint shows that it needs the key. `Security` is `Depends` with room for OAuth scopes (named permissions, which this service does not use); it is used here to mark the check as a security check for whoever reads the code. Step 5.5 adds a health check outside the router, which needs no key.
 
 **A rota failure is 503 Service Unavailable.** When the rota system cannot answer, even after the retries, `on_shift` answers 503 with the `RotaError`'s reason, such as "the rota system could not be reached". The reasons are the service's own words from Module 4, so they are safe to send, and the duty manager sees why.
 
@@ -102,7 +102,7 @@ To serve it, give the service its two keys first. On macOS and Linux:
 ACME_SERVICE_API_KEY=local-key-0123456789 ACME_ROTA_API_KEY=demo uvicorn main:create_app --factory
 ```
 
-On Windows, set each with `$env:ACME_SERVICE_API_KEY = "local-key-0123456789"` in PowerShell first. At http://127.0.0.1:8000/docs, choose **Authorize** and enter the key, then try **GET /on-shift/{day}**: the rota system does not exist, so after the retries the answer is 503 Service Unavailable, "the rota system could not be reached". Start `uvicorn` without the keys to see the service refuse to start.
+On Windows, set each with `$env:ACME_SERVICE_API_KEY = "local-key-0123456789"` in PowerShell first. At http://127.0.0.1:8000/docs, choose **Authorize** and enter the key, then try **GET /on-shift/{day}**: the rota system does not exist, so after the retries the answer is 503 Service Unavailable, "the rota system could not be reached". Start `uvicorn` without the keys to see the service refuse to start: uvicorn prints a traceback first, and the line to read is the last one, after `SystemExit:`, which names the missing settings.
 
 **Experiment:** in `require_api_key`, compare `key` and the expected key as text, with `secrets.compare_digest(key, ...)`, and run the tests. Which test fails, and with which status?
 

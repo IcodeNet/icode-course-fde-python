@@ -5,6 +5,7 @@ in each. Every planted bug must make at least one of these tests fail.
 """
 
 import asyncio
+from collections.abc import Iterator
 from typing import Any
 
 import httpx
@@ -47,10 +48,11 @@ def rota() -> FakeRota:
 
 
 @pytest.fixture
-def app(rota: FakeRota) -> FastAPI:
+def app(rota: FakeRota) -> Iterator[FastAPI]:
     """A new service from create_app(), with two dependencies replaced through app.dependency_overrides:
-    get_settings gives Settings with the service key KEY, and get_rota gives a RotaService whose client is
-    rota_client(..., transport=httpx.MockTransport(rota)), and whose RateLimit and retries sleep with no_wait."""
+    get_settings gives Settings with the service key KEY, and get_rota gives one RotaService, made once for the
+    test, whose client is rota_client(..., transport=httpx.MockTransport(rota)), and whose RateLimit and retries
+    sleep with no_wait. Yield the app, then close the client with asyncio.run(client.aclose())."""
     raise NotImplementedError("Not implemented: app")
 
 

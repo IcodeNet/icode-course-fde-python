@@ -5,6 +5,7 @@ in each. Every planted bug must make at least one of these tests fail.
 """
 
 import asyncio
+from collections.abc import Iterator
 from typing import Any
 
 import httpx
@@ -47,15 +48,18 @@ def rota() -> FakeRota:
 
 
 @pytest.fixture
-def app(rota: FakeRota) -> FastAPI:
+def app(rota: FakeRota) -> Iterator[FastAPI]:
     """A new service, with test settings (service key KEY) and the fake rota system, given with
-    app.dependency_overrides."""
+    app.dependency_overrides. One RotaService for the whole test, as the lifespan makes one for the service's life;
+    its client is closed when the test ends."""
     service = create_app()
     settings = Settings(service_api_key=SecretStr(KEY), rota_api_key=SecretStr("rota-test-key"))
     client = rota_client(settings.rota_api_key, transport=httpx.MockTransport(rota))
+    shared = RotaService(client, RateLimit(5.0, sleep=no_wait), sleep=no_wait)
     service.dependency_overrides[get_settings] = lambda: settings
-    service.dependency_overrides[get_rota] = lambda: RotaService(client, RateLimit(5.0, sleep=no_wait), sleep=no_wait)
-    return service
+    service.dependency_overrides[get_rota] = lambda: shared
+    yield service
+    asyncio.run(client.aclose())
 
 
 def send(app: FastAPI, method: str, path: str, *, key: str | None = KEY, **options: Any) -> httpx.Response:

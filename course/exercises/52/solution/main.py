@@ -223,7 +223,8 @@ async def demo() -> None:
     demo_settings = Settings(service_api_key=SecretStr("demo-key-0123456789"), rota_api_key=SecretStr("demo"))
     app.dependency_overrides[get_settings] = lambda: demo_settings
     async with rota_client(demo_settings.rota_api_key, transport=httpx.MockTransport(fake_rota)) as client:
-        app.dependency_overrides[get_rota] = lambda: RotaService(client, RateLimit(PER_SECOND))
+        rota = RotaService(client, RateLimit(PER_SECOND))
+        app.dependency_overrides[get_rota] = lambda: rota
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://maintenance.acme-hotels.test") as service:
             for key in (None, "a-wrong-key", "demo-key-0123456789"):

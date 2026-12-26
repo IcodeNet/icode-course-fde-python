@@ -87,7 +87,7 @@ explanation: >-
 
 Read `test_main.py` first, then `test_service.py`. The fake rota system, `FakeRota`, is written for you.
 
-1. In `main.py`, implement `queue`, the endpoint for `GET /jobs`: every job, ordered by `job_priority`, then by id.
+1. In `main.py`, implement `queue`, the endpoint for `GET /jobs`: every job, ordered by `job_priority`, and jobs with the same place in the order they were reported.
 2. In `test_service.py`, implement the `app` fixture and `send`, as their docstrings say. The `calls` helpers in steps 5.2 and 5.3 are good models.
 3. Write the seven tests. Each comment says what to check.
 

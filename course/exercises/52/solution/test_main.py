@@ -11,6 +11,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
+import main
 from main import (
     KEY_HEADER,
     NO_KEY,
@@ -112,6 +113,22 @@ def test_the_right_key_is_let_in():
     created, found = calls(("POST", "/reports", GOOD), ("GET", "/jobs/job-0001", None))
     assert created.status_code == 201
     assert found.json()["room"] == "214"
+
+
+def test_the_keys_are_compared_with_compare_digest_as_bytes(monkeypatch):
+    # A comparison with == passes every other test, and leaks timing. The spy records each call and answers as the
+    # real secrets.compare_digest does.
+    real = main.secrets.compare_digest
+    seen = []
+
+    def spy(sent, expected):
+        seen.append((type(sent), type(expected)))
+        return real(sent, expected)
+
+    monkeypatch.setattr(main.secrets, "compare_digest", spy)
+    right, wrong = calls(("GET", "/jobs/job-0001", None), ("GET", "/jobs/job-0001", None, "a-wrong-key"))
+    assert (right.status_code, wrong.status_code) == (404, 401)
+    assert seen == [(bytes, bytes), (bytes, bytes)]
 
 
 def test_a_header_byte_that_is_not_ascii_is_refused_not_a_crash():
