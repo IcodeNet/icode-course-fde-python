@@ -23,7 +23,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from rota import PER_SECOND, RateLimit, RotaError, RotaService, rota_client
 
 ROOMS = frozenset({"101", "102", "103", "201", "202", "214", "215", "301", "312"})
-JOB_ID = r"^job-[0-9]{4}$"
+# A job's id: "job-" and its number, in four digits or more (step 5.1).
+JOB_ID = r"^job-(?:[0-9]{4}|[1-9][0-9]{4,})$"
 NO_SUCH_JOB = "no job has this id"
 # The header that carries a caller's key, and the words of the 401 Unauthorized answer. The words are the same for a
 # missing key and a wrong one, so the answer never tells a caller which it was.
@@ -79,9 +80,12 @@ class JobStore:
 
     def __init__(self) -> None:
         self.jobs: dict[str, Job] = {}
+        # How many jobs the store has made: the next job's number is one more.
+        self.made = 0
 
     def add(self, report: Report) -> Job:
-        job = Job(id=f"job-{len(self.jobs) + 1:04d}", **report.model_dump())
+        self.made += 1
+        job = Job(id=f"job-{self.made:04d}", **report.model_dump())
         self.jobs[job.id] = job
         return job
 

@@ -21,6 +21,7 @@ import structlog
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Request, Response, Security, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
 from pydantic_core import PydanticCustomError
@@ -29,7 +30,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from rota import PER_SECOND, RateLimit, RotaError, RotaService, rota_client
 
 ROOMS = frozenset({"101", "102", "103", "201", "202", "214", "215", "301", "312"})
-JOB_ID = r"^job-[0-9]{4}$"
+# A job's id: "job-" and its number, in four digits or more (step 5.1).
+JOB_ID = r"^job-(?:[0-9]{4}|[1-9][0-9]{4,})$"
 NO_SUCH_JOB = "no job has this id"
 # The header that carries a caller's key, and the words of the 401 Unauthorized answer. The words are the same for a
 # missing key and a wrong one, so the answer never tells a caller which it was.
@@ -40,6 +42,9 @@ NO_KEY = "a valid X-API-Key header is required"
 # digits or "-". Anything else could break a log line or fill the logs, so the service makes its own id instead.
 REQUEST_ID_HEADER = "X-Request-ID"
 PLAIN_REQUEST_ID = re.compile(r"[A-Za-z0-9-]{8,64}")
+# The path that a request log line gives when no endpoint matched the request, such as GET /nowhere. A matched
+# request logs its route's template, such as /jobs/{job_id}, never the path that was sent, which could hold anything.
+UNMATCHED = "unmatched"
 
 # The largest request body the service reads, in bytes: 16 KiB (16 x 1,024 bytes). A report is a few hundred bytes.
 MAX_BODY = 16_384
@@ -130,9 +135,12 @@ class JobStore:
 
     def __init__(self) -> None:
         self.jobs: dict[str, Job] = {}
+        # How many jobs the store has made: the next job's number is one more.
+        self.made = 0
 
     def add(self, report: Report) -> Job:
-        job = Job(id=f"job-{len(self.jobs) + 1:04d}", **report.model_dump())
+        self.made += 1
+        job = Job(id=f"job-{self.made:04d}", **report.model_dump())
         self.jobs[job.id] = job
         return job
 
@@ -256,8 +264,8 @@ async def get_job(job_id: Annotated[str, Path(pattern=JOB_ID)], store: Annotated
 @router.get("/jobs", response_model=Queue)
 async def queue(store: Annotated[JobStore, Depends(get_store)]) -> Queue:
     """Every job in the store, by job_priority, and jobs with the same place in the order they were reported:
-    job-0001 before job-0002."""
-    return Queue(jobs=sorted(store.jobs.values(), key=lambda job: (job_priority(job), job.id)))
+    job-9999 before job-10000. The store keeps its jobs in that order, and sorted() keeps it for equal places."""
+    return Queue(jobs=sorted(store.jobs.values(), key=job_priority))
 
 
 @router.get(
@@ -320,7 +328,10 @@ async def unexpected_failure(request: Request, error: Exception) -> JSONResponse
     """Any error that no other handler answers, as 500 Internal Server Error with {"detail": BROKEN}: never the
     error's message or where it happened. The server still logs the error in full, for the team that runs it."""
     log.error("unexpected_error", error=type(error).__name__)
-    return JSONResponse({"detail": BROKEN}, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    # This handler runs outside log_requests (step 5.3), so it adds the request's id to the answer itself.
+    request_id = structlog.contextvars.get_contextvars().get("request_id")
+    headers = {REQUEST_ID_HEADER: request_id} if isinstance(request_id, str) else None
+    return JSONResponse({"detail": BROKEN}, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, headers=headers)
 
 
 def request_id_for(sent: str | None) -> str:
@@ -337,7 +348,9 @@ async def log_requests(request: Request, call_next: Callable[[Request], Awaitabl
     Clear the values bound for the last request, then bind request_id (from request_id_for) with
     structlog.contextvars, so every log line written while this request runs carries it. Time the request with
     time.perf_counter. Log "request" with method, path, status and duration_ms (milliseconds, rounded to 0.1).
-    When call_next raises, the error reaches the server: log "request" with status 500 first, then raise it again.
+    The path is the template of the route that matched, request.scope["route"].path for an APIRoute, read once
+    call_next has run, and UNMATCHED when none did. When call_next raises, the error reaches the server: log
+    "request" with status 500 first, then raise it again.
     """
     structlog.contextvars.clear_contextvars()
     structlog.contextvars.bind_contextvars(request_id=request_id_for(request.headers.get(REQUEST_ID_HEADER)))
@@ -345,7 +358,9 @@ async def log_requests(request: Request, call_next: Callable[[Request], Awaitabl
 
     def done(status_code: int) -> None:
         duration_ms = round((time.perf_counter() - started) * 1000, 1)
-        log.info("request", method=request.method, path=request.url.path, status=status_code, duration_ms=duration_ms)
+        route = request.scope.get("route")
+        path = route.path if isinstance(route, APIRoute) else UNMATCHED
+        log.info("request", method=request.method, path=path, status=status_code, duration_ms=duration_ms)
 
     try:
         response = await call_next(request)
@@ -407,14 +422,14 @@ def create_app() -> FastAPI:
         title="Acme Riverside Hotel maintenance service",
         version="0.5.0",
         lifespan=lifespan,
-        # A body larger than this is refused with 413 Content Too Large before the service reads it all.
-        max_body_size=MAX_BODY,
         exception_handlers={RequestValidationError: validation_failed, Exception: unexpected_failure},
     )
     app.state.store = JobStore()
     app.state.ready = False
-    app.include_router(health_router)
-    app.include_router(router)
+    # A body larger than MAX_BODY is refused with 413 Content Too Large before the service reads it all. The limit is
+    # set on the routers, inside log_requests, so that the request log and X-Request-ID see the 413 answer too.
+    app.include_router(health_router, max_body_size=MAX_BODY)
+    app.include_router(router, max_body_size=MAX_BODY)
     app.middleware("http")(log_requests)
     return app
 

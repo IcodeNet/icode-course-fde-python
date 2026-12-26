@@ -21,7 +21,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 5.3 · Safe error replies and a limit on the request body
 
 - **The problem.** FastAPI's own 422 repeats the input, even with `hide_input_in_errors`, an unexpected error's message can hold secrets, and a caller can send a body of any size.
-- **Our approach.** Exception handlers: **422 Unprocessable Content** with step 2.2's safe words for every field, **500 Internal Server Error** with the same few words for every unexpected error while the server logs it in full, and `FastAPI(max_body_size=16_384)` for **413 Content Too Large**, with or without a `Content-Length` header.
+- **Our approach.** Exception handlers: **422 Unprocessable Content** with step 2.2's safe words for every field, **500 Internal Server Error** with the same few words for every unexpected error while the server logs it in full, and `max_body_size=16_384` on the router for **413 Content Too Large**, with or without a `Content-Length` header.
 - **In production?** Yes, and the proxy in front of the service sets a body limit too. Some teams answer errors in the format of RFC 9457, "problem details", so every service of the company answers errors the same way.
 
 ### 5.4 · Testing the service in memory with httpx.ASGITransport
@@ -33,7 +33,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 5.5 · Structured logs, a request id and health checks
 
 - **The problem.** Nobody can find one request among thousands of lines, or tell whether the service is up.
-- **Our approach.** structlog writes one JSON line per request from a middleware, with the method, path, status and time taken; a request id, the caller's when it is plain, is bound with context variables, written on every line and sent back in `X-Request-ID`; no line holds an issue, a key or a query. `GET /health` says the process is alive, and `GET /ready` says start-up is done, **503 Service Unavailable** otherwise.
+- **Our approach.** structlog writes one JSON line per request from a middleware, with the method, path, status and time taken; a request id, the caller's when it is plain, is bound with context variables, written on every line and sent back in `X-Request-ID`; no line of the service's own holds an issue, a key, a query or the path that was sent: the route's template stands in for it. uvicorn's own traceback of an unexpected error still holds the error's message, so its error log is treated as sensitive. `GET /health` says the process is alive, and `GET /ready` says start-up is done, **503 Service Unavailable** otherwise.
 - **In production?** Yes. The lines go to a log store where they are searched and kept for a set time, and the request id is sent on to every system the service calls. Teams also add **metrics**, numbers such as requests a second and the slowest 1% of answers, and **traces**, which follow one request across services, often with OpenTelemetry; course 5 of the track (planned) covers monitoring.
 
 ## Check questions
@@ -83,7 +83,7 @@ explanation: >-
 - [FastAPI: lifespan events](https://fastapi.tiangolo.com/advanced/events/) and [testing dependencies with overrides](https://fastapi.tiangolo.com/advanced/testing-dependencies/)
 - [The ASGI specification](https://asgi.readthedocs.io/en/latest/), and [httpx: transports](https://www.python-httpx.org/advanced/transports/)
 - [Python: secrets.compare_digest](https://docs.python.org/3/library/secrets.html#secrets.compare_digest) and [contextvars](https://docs.python.org/3/library/contextvars.html)
-- [structlog](https://www.structlog.org/en/stable/) and [uvicorn: settings](https://www.uvicorn.org/settings/)
+- [structlog](https://www.structlog.org/en/stable/) and [uvicorn: settings](https://uvicorn.dev/settings/)
 - [RFC 9110: HTTP semantics, section 15 on status codes](https://www.rfc-editor.org/rfc/rfc9110#section-15), and [RFC 9457: problem details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457)
 - [OpenAPI specification](https://spec.openapis.org/oas/latest.html)
 - [OWASP API Security Top 10](https://owasp.org/API-Security/)

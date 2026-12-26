@@ -1,6 +1,8 @@
-"""The client for the staff rota system, from Module 4: four timeouts, a rate limit, and retries with a deadline.
+"""The client for the staff rota system, from Module 4: four timeouts, a cap on calls in flight, a rate limit, and
+retries with a deadline.
 
-This file is written for you, and the same in the starter and the solution. Step 4.4 explains every part of it.
+This file is written for you, and the same in the starter and the solution. Steps 4.1 to 4.4 explain every part of
+it; here the cap of step 4.2 is shared by every request, and the rate limit keeps to the retries' deadline.
 Everything here is synthetic: acme-hotels is an invented hotel group, and its staff rota system does not exist.
 """
 
@@ -20,8 +22,9 @@ from tenacity import AsyncRetrying, RetryCallState, retry_if_exception
 ROTA_URL = "http://rota.acme-hotels.test"
 # The four limits from step 4.1, in seconds.
 TIMEOUT = httpx.Timeout(connect=2.0, read=5.0, write=5.0, pool=1.0)
-# The most calls to the rota system that start each second (step 4.3).
+# The most calls to the rota system that start each second (step 4.3), and the most in flight at once (step 4.2).
 PER_SECOND = 5.0
+AT_ONCE = 4
 
 # The statuses worth trying again: 408 Request Timeout, 429 Too Many Requests, 502 Bad Gateway, 503 Service
 # Unavailable and 504 Gateway Timeout. Each says "not now", not "this request is wrong".
@@ -91,18 +94,22 @@ class RateLimit:
         # The earliest time at which the next call may start. Nothing has started yet, so any time will do.
         self.next_start = float("-inf")
 
-    async def wait(self) -> None:
-        """Wait until the next call may start.
+    async def wait(self, *, latest: float | None = None) -> bool:
+        """Wait until the next call may start, and give True.
 
         The call's start is the later of now and next_start. Claim it at once, by moving next_start one interval on,
         before any await, so that two waiting calls never claim the same start. Then sleep until it, if it is later
-        than now; when it is now, do not sleep at all.
+        than now; when it is now, do not sleep at all. When `latest` is given and the start would be after it, claim
+        nothing, do not wait, and give False: the call must not start (the retries' deadline, below).
         """
         now = self.clock()
         start = max(now, self.next_start)
+        if latest is not None and start > latest:
+            return False
         self.next_start = start + self.interval
         if start > now:
             await self.sleep(start - now)
+        return True
 
 
 def rota_client(key: SecretStr, transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:
@@ -182,6 +189,7 @@ async def engineers_with_retries(
     day: date,
     limit: RateLimit,
     *,
+    in_flight: asyncio.Semaphore | None = None,
     clock: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     rng: random.Random | None = None,
@@ -189,17 +197,24 @@ async def engineers_with_retries(
 ) -> list[str]:
     """engineers_on_shift, tried again with tenacity's AsyncRetrying after a failure that is safe to retry.
 
-    - Every attempt waits for `limit` first, then calls engineers_on_shift.
+    - Every attempt holds `in_flight` while it runs, when one is given, so that at most AT_ONCE calls are in flight
+      (step 4.2); it is let go before each back-off wait. Then the attempt waits for `limit`, and calls
+      engineers_on_shift.
     - Retry only a RotaError whose safe_to_retry is true; any other error is raised at once.
     - Wait before each retry for the rota system's Retry-After, read by retry_after_seconds with now(), when it
       sent one that makes sense, and otherwise for backoff(attempt, rng).
     - Stop after ATTEMPTS attempts, or when the time since the first attempt began, measured with `clock`, plus the
       next wait would pass DEADLINE: the deadline decides whether another attempt may begin, and each attempt is
-      limited only by its four timeouts.
+      limited only by its four timeouts. The rate limit keeps to the deadline too: an attempt whose turn in `limit`
+      would come after it does not begin, and the last RotaError is raised (TIMED_OUT when there was none). `limit`
+      and the retries must use the same clock.
     - After the last attempt, raise its RotaError itself (reraise=True). `sleep` does every wait.
     """
     rng = rng or random.Random()
     started = clock()
+    gate = in_flight or asyncio.Semaphore(AT_ONCE)
+    last: list[RotaError] = []
+    past_deadline = False
 
     def wait(state: RetryCallState) -> float:
         error = state.outcome.exception() if state.outcome else None
@@ -209,24 +224,30 @@ async def engineers_with_retries(
     def stop(state: RetryCallState) -> bool:
         return state.attempt_number >= ATTEMPTS or clock() - started + state.upcoming_sleep > DEADLINE
 
-    retrying = AsyncRetrying(
-        retry=retry_if_exception(lambda error: isinstance(error, RotaError) and error.safe_to_retry),
-        wait=wait,
-        stop=stop,
-        sleep=sleep,
-        reraise=True,
-    )
+    def worth_retrying(error: BaseException) -> bool:
+        return isinstance(error, RotaError) and error.safe_to_retry and not past_deadline
+
+    retrying = AsyncRetrying(retry=retry_if_exception(worth_retrying), wait=wait, stop=stop, sleep=sleep, reraise=True)
     async for attempt in retrying:
         with attempt:
-            await limit.wait()
-            return await engineers_on_shift(client, day)
+            async with gate:
+                if not await limit.wait(latest=started + DEADLINE):
+                    past_deadline = True
+                    raise last[-1] if last else RotaError(TIMED_OUT)
+                try:
+                    return await engineers_on_shift(client, day)
+                except RotaError as error:
+                    last.append(error)
+                    raise
     raise AssertionError("tenacity ends with an answer or an error")
 
 
 class RotaService:
-    """What the maintenance service keeps for the rota system for its whole life: one client and one rate limit.
+    """What the maintenance service keeps for the rota system for its whole life: one client, one rate limit and one
+    cap on calls in flight.
 
-    Every request shares them, so the connections in the client's pool are reused and the limit counts every call.
+    Every request shares them, so the connections in the client's pool are reused, and the limit and the cap count
+    every call the service makes.
     `clock` and `sleep` go to the retries; a test passes fakes of both, so that it never waits.
     """
 
@@ -235,14 +256,19 @@ class RotaService:
         client: httpx.AsyncClient,
         limit: RateLimit,
         *,
+        at_once: int = AT_ONCE,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self.client = client
         self.limit = limit
+        # Shared by every request: at most `at_once` calls to the rota system in flight, from the whole service.
+        self.in_flight = asyncio.Semaphore(at_once)
         self.clock = clock
         self.sleep = sleep
 
     async def engineers(self, day: date) -> list[str]:
         """The engineers on shift on `day`, with the retries of step 4.4. Every failure is one RotaError."""
-        return await engineers_with_retries(self.client, day, self.limit, clock=self.clock, sleep=self.sleep)
+        return await engineers_with_retries(
+            self.client, day, self.limit, in_flight=self.in_flight, clock=self.clock, sleep=self.sleep
+        )

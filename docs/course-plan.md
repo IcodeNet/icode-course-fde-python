@@ -88,7 +88,7 @@ Learners see step numbers (1.1, 1.2 and so on). Every module ends with a recap.
 - Structured logs with structlog, and a health check (an endpoint that says whether the service is working).
 
 As written, Module 5 follows this list in five steps and a recap, with three choices made while writing it:
-- The body-size limit is FastAPI's own `max_body_size`, rather than code of our own: the installed FastAPI and Starlette provide it, and a repository test checks how it answers.
+- The body-size limit is FastAPI's own `max_body_size`, set on the routers, rather than code of our own: the installed FastAPI and Starlette provide it, and a repository test checks how it answers.
 - The health check comes as two, liveness (`/health`) and readiness (`/ready`), and the logs carry a request id, because the team that runs the service needs both to find a request and to know when the service may take traffic.
 - The service is run with uvicorn, and the lessons describe a graceful shutdown through the lifespan. Streaming answers, which AI services often send, are not covered in this module.
 

@@ -16,8 +16,9 @@ from pydantic_core import PydanticCustomError
 
 # The rooms that exist at the Acme Riverside Hotel.
 ROOMS = frozenset({"101", "102", "103", "201", "202", "214", "215", "301", "312"})
-# A job's id: "job-" and four digits, such as job-0001.
-JOB_ID = r"^job-[0-9]{4}$"
+# A job's id: "job-" and its number, in four digits or more with no extra zeros in front: job-0001, job-9999,
+# job-10000. JobStore makes ids in exactly this form, so every id it makes can be read back.
+JOB_ID = r"^job-(?:[0-9]{4}|[1-9][0-9]{4,})$"
 # The words of the 404 Not Found answer. They never repeat the id that was asked for.
 NO_SUCH_JOB = "no job has this id"
 
@@ -65,10 +66,13 @@ class JobStore:
 
     def __init__(self) -> None:
         self.jobs: dict[str, Job] = {}
+        # How many jobs the store has made: the next job's number is one more.
+        self.made = 0
 
     def add(self, report: Report) -> Job:
-        """A new job for `report`, numbered in order: job-0001, job-0002 ..."""
-        job = Job(id=f"job-{len(self.jobs) + 1:04d}", **report.model_dump())
+        """A new job for `report`, numbered in order: job-0001, job-0002 ... job-9999, job-10000 ..."""
+        self.made += 1
+        job = Job(id=f"job-{self.made:04d}", **report.model_dump())
         self.jobs[job.id] = job
         return job
 

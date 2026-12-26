@@ -60,7 +60,18 @@ def test_a_job_that_does_not_exist_is_404_and_the_answer_does_not_repeat_the_id(
     assert "0042" not in response.text
 
 
-@pytest.mark.parametrize("job_id", ["42", "job-42", "JOB-0001", "job-00001"])
+def test_after_job_9999_comes_job_10000_and_it_can_be_read_back():
+    store = JobStore()
+    store.made = 9998
+    last_short, first_long, found = calls(
+        ("POST", "/reports", GOOD), ("POST", "/reports", GOOD), ("GET", "/jobs/job-10000", None), store=store
+    )
+    assert (last_short.json()["id"], first_long.json()["id"]) == ("job-9999", "job-10000")
+    assert first_long.headers["Location"] == "/jobs/job-10000"
+    assert (found.status_code, found.json()["id"]) == (200, "job-10000")
+
+
+@pytest.mark.parametrize("job_id", ["42", "job-42", "JOB-0001", "job-00001", "job-01000"])
 def test_an_id_of_the_wrong_shape_is_422(job_id):
     [response] = calls(("GET", f"/jobs/{job_id}", None))
     assert response.status_code == 422

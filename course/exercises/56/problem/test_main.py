@@ -15,7 +15,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from main import KEY_HEADER, Settings, create_app, get_rota, get_settings
+from main import KEY_HEADER, JobStore, Settings, create_app, get_rota, get_settings, get_store
 
 HERE = Path(__file__).resolve().parent
 MINE = HERE / "test_service.py"
@@ -65,6 +65,24 @@ def test_jobs_in_the_same_place_keep_the_order_they_were_reported():
     reply = queue_after({**GOOD, "room": "312"}, {**GOOD, "urgency": "low"}, {**GOOD, "room": "101"})
     assert [job["id"] for job in reply["jobs"]] == ["job-0001", "job-0003", "job-0002"]
     assert reply["jobs"][0] == {**GOOD, "room": "312", "id": "job-0001", "status": "reported", "guest_in_room": False}
+
+
+def test_the_order_they_were_reported_holds_past_job_9999():
+    async def run():
+        app = create_app()
+        store = JobStore()
+        store.made = 9998
+        settings = Settings(service_api_key=SecretStr(KEY), rota_api_key=SecretStr("rota-spec-key"))
+        app.dependency_overrides[get_settings] = lambda: settings
+        app.dependency_overrides[get_store] = lambda: store
+        transport = httpx.ASGITransport(app=app)
+        headers = {KEY_HEADER: KEY}
+        async with httpx.AsyncClient(transport=transport, base_url="http://spec.test", headers=headers) as client:
+            for _ in range(2):
+                await client.post("/reports", json=GOOD)
+            return (await client.get("/jobs")).json()
+
+    assert [job["id"] for job in asyncio.run(run())["jobs"]] == ["job-9999", "job-10000"]
 
 
 def test_the_queue_needs_the_key():
@@ -161,8 +179,8 @@ BUGS = [
     Bug(
         "no-body-limit",
         "a body of any size is read: there is no limit",
-        "max_body_size=MAX_BODY,",
-        "max_body_size=None,",
+        "app.include_router(router, max_body_size=MAX_BODY)",
+        "app.include_router(router)",
     ),
     Bug(
         "rota-failure-is-500",

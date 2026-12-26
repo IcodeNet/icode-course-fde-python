@@ -18,7 +18,9 @@ from pydantic import SecretStr
 from main import (
     BROKEN,
     KEY_HEADER,
+    MAX_BODY,
     REQUEST_ID_HEADER,
+    UNMATCHED,
     JobStore,
     Settings,
     configure_logging,
@@ -94,7 +96,7 @@ def test_every_request_has_one_request_line_with_what_happened(lines):
     requests = [line for line in lines() if line["event"] == "request"]
     assert [(line["method"], line["path"], line["status"]) for line in requests] == [
         ("POST", "/reports", 201),
-        ("GET", "/jobs/job-0042", 404),
+        ("GET", "/jobs/{job_id}", 404),
         ("GET", "/jobs", 200),
     ]
     for line in requests:
@@ -157,6 +159,26 @@ def test_the_logs_never_hold_the_issue_the_key_or_the_query(lines):
         assert leak not in text
 
 
+def test_the_log_gives_the_route_not_the_path_that_was_sent(lines):
+    calls(("GET", f"/jobs/{SECRET}", {}), ("GET", f"/nowhere/{SECRET}", {}), ("GET", "/jobs/job-0042", {}))
+    assert [(line["path"], line["status"]) for line in lines()] == [
+        ("/jobs/{job_id}", 422),
+        (UNMATCHED, 404),
+        ("/jobs/{job_id}", 404),
+    ]
+    assert "Example" not in json.dumps(lines())
+
+
+@pytest.mark.parametrize(("method", "path"), [("POST", "/reports"), ("GET", "/health")], ids=["report", "health-check"])
+def test_a_body_over_the_limit_is_logged_as_413_and_the_answer_has_the_request_id(lines, method, path):
+    body = b"{" + b" " * MAX_BODY + b"}"
+    [response] = calls((method, path, {"content": body, "headers": {"Content-Type": "application/json"}}))
+    assert response.status_code == 413
+    [line] = [line for line in lines() if line["event"] == "request"]
+    assert (line["path"], line["status"]) == (path, 413)
+    assert response.headers[REQUEST_ID_HEADER] == line["request_id"]
+
+
 class BrokenStore(JobStore):
     def add(self, report):
         raise RuntimeError(f"guest {SECRET}")
@@ -172,6 +194,7 @@ def test_an_unexpected_error_is_logged_with_status_500_and_its_type_only(lines):
     [error] = [line for line in logged if line["event"] == "unexpected_error"]
     assert (error["error"], error["level"]) == ("RuntimeError", "error")
     assert error["request_id"] == request[0]["request_id"]
+    assert response.headers[REQUEST_ID_HEADER] == request[0]["request_id"]
     assert SECRET not in json.dumps(logged)
 
 

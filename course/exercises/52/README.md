@@ -2,7 +2,7 @@
 
 ## Concept
 
-Step 5.1 serves two endpoints that anyone who can reach the service may call, and that reach their store through the function that made them. Two things are still missing. The service holds the hotel's maintenance jobs, so it should answer only the callers that acme-hotels has given a key to. And the duty manager's screen asks who is on shift, so the service needs the rota client from Module 4, with its timeouts, its rate limit and its retries.
+Step 5.1 serves two endpoints that anyone who can reach the service may call, and that reach their store through the function that made them. Two things are still missing. The service holds the hotel's maintenance jobs, so it should answer only the callers that acme-hotels has given a key to. And the duty manager's screen asks who is on shift, so the service needs the rota client from Module 4, with its timeouts, its cap on calls in flight, its rate limit and its retries.
 
 Where does an endpoint get its settings, its store and its rota client? It could build them itself, or read them from module-level names. Then a test cannot swap the real rota system for a fake, and every request would open a new client. FastAPI's answer is **dependencies**: an endpoint names what it needs as a parameter, and FastAPI calls a function that provides it, for each request. A test replaces any of those functions with one line. The API-key check is a dependency too, one that provides nothing and refuses the request when the key is wrong.
 
@@ -12,7 +12,7 @@ Where does an endpoint get its settings, its store and its rota client? It could
 
 - `get_store` gives the store, made with the app;
 - `get_settings` gives the settings, read at start-up;
-- `get_rota` gives the `RotaService`: one `httpx.AsyncClient` and one `RateLimit`, opened at start-up and shared by every request, as the Module 4 recap advises. `rota.py` holds the Module 4 code, written for you.
+- `get_rota` gives the `RotaService`: one `httpx.AsyncClient`, one `RateLimit` and one `asyncio.Semaphore` for at most four calls in flight, opened at start-up and shared by every request, as the Module 4 recap advises. However many duty managers ask at once, the rota system sees the limits that its team agreed to. `rota.py` holds the Module 4 code, written for you, with two joins: the cap of step 4.2 is let go during each back-off wait, and an attempt whose turn in the rate limit would come after the 10-second deadline does not begin.
 
 **Start-up and shutdown: the lifespan.** `create_app` gives FastAPI a **lifespan**, a function that runs once when the service starts, up to its `yield`, and the rest when it stops ([FastAPI: lifespan events](https://fastapi.tiangolo.com/advanced/events/)). Here it reads the settings, so a missing key stops the service at once with a message that names it (step 2.3), opens the rota client, and closes it at shutdown, which ends its connections cleanly.
 

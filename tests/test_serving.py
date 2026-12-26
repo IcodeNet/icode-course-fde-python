@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 import httpx
 import pytest
 import uvicorn
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -53,8 +53,15 @@ def test_fastapis_own_422_repeats_the_input_even_with_hide_input_in_errors():
 # Step 5.3
 
 
-def test_max_body_size_refuses_a_declared_length_in_plain_text_and_a_chunked_body_through_the_handlers():
-    app = reports_app(max_body_size=100)
+def test_max_body_size_on_a_router_refuses_a_declared_length_in_plain_text_and_a_chunked_body_as_json():
+    app = FastAPI()
+    router = APIRouter()
+
+    @router.post("/reports", status_code=201)
+    async def report(body: Report) -> Report:
+        return body
+
+    app.include_router(router, max_body_size=100)
     declared = send(app, "POST", "/reports", json={"room": "1" * 200})
     assert (declared.status_code, declared.headers["content-type"]) == (413, "text/plain; charset=utf-8")
     assert declared.text == "Content Too Large"
@@ -70,6 +77,30 @@ def test_max_body_size_refuses_a_declared_length_in_plain_text_and_a_chunked_bod
     body = b'{"room": "214"}' + b" " * 85
     at_limit = send(app, "POST", "/reports", content=body, headers={"Content-Type": "application/json"})
     assert (len(body), at_limit.status_code) == (100, 201)
+
+
+@pytest.mark.parametrize("where", ["app", "router"])
+def test_only_a_router_limit_runs_inside_the_middleware(where):
+    # Step 5.5: a GET with a declared body over the limit. The app-wide limit replaces the answer outside the
+    # middleware, which sees 200 OK while the caller gets 413; a router's limit is inside, so both see 413.
+    seen = []
+    app = FastAPI(max_body_size=100 if where == "app" else None)
+    router = APIRouter()
+
+    @router.get("/health")
+    async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    app.include_router(router, max_body_size=100 if where == "router" else None)
+
+    @app.middleware("http")
+    async def watch(request, call_next):
+        response = await call_next(request)
+        seen.append(response.status_code)
+        return response
+
+    assert send(app, "GET", "/health", content=b"x" * 200).status_code == 413
+    assert seen == ([413] if where == "router" else [200])
 
 
 def broken_app():

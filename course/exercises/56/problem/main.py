@@ -25,7 +25,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from rota import PER_SECOND, RateLimit, RotaError, RotaService, rota_client
 
 ROOMS = frozenset({"101", "102", "103", "201", "202", "214", "215", "301", "312"})
-JOB_ID = r"^job-[0-9]{4}$"
+# A job's id: "job-" and its number, in four digits or more (step 5.1).
+JOB_ID = r"^job-(?:[0-9]{4}|[1-9][0-9]{4,})$"
 NO_SUCH_JOB = "no job has this id"
 # The header that carries a caller's key, and the words of the 401 Unauthorized answer. The words are the same for a
 # missing key and a wrong one, so the answer never tells a caller which it was.
@@ -121,9 +122,12 @@ class JobStore:
 
     def __init__(self) -> None:
         self.jobs: dict[str, Job] = {}
+        # How many jobs the store has made: the next job's number is one more.
+        self.made = 0
 
     def add(self, report: Report) -> Job:
-        job = Job(id=f"job-{len(self.jobs) + 1:04d}", **report.model_dump())
+        self.made += 1
+        job = Job(id=f"job-{self.made:04d}", **report.model_dump())
         self.jobs[job.id] = job
         return job
 
@@ -227,7 +231,7 @@ async def get_job(job_id: Annotated[str, Path(pattern=JOB_ID)], store: Annotated
 @router.get("/jobs", response_model=Queue)
 async def queue(store: Annotated[JobStore, Depends(get_store)]) -> Queue:
     """Every job in the store, by job_priority, and jobs with the same place in the order they were reported:
-    job-0001 before job-0002."""
+    job-9999 before job-10000. The store keeps its jobs in that order, and sorted() keeps it for equal places."""
     raise NotImplementedError("Not implemented: queue")
 
 
@@ -307,12 +311,11 @@ def create_app() -> FastAPI:
         title="Acme Riverside Hotel maintenance service",
         version="0.4.0",
         lifespan=lifespan,
-        # A body larger than this is refused with 413 Content Too Large before the service reads it all.
-        max_body_size=MAX_BODY,
         exception_handlers={RequestValidationError: validation_failed, Exception: unexpected_failure},
     )
     app.state.store = JobStore()
-    app.include_router(router)
+    # A body larger than MAX_BODY is refused with 413 Content Too Large before the service reads it all.
+    app.include_router(router, max_body_size=MAX_BODY)
     return app
 
 
