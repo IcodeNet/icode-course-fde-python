@@ -9,7 +9,7 @@
       "title": "Python",
       "language": "Python",
       "runtime": "python",
-      "description": "Python 3.12 or later with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov and tenacity, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
+      "description": "Python 3.12 or later with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov, tenacity, FastAPI, uvicorn and structlog, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
       "setup": "setup:python",
       "doctor": "doctor:python",
       "requires": {
@@ -200,6 +200,54 @@
           "title": "Recap: what we learned",
           "steps": [
             "49"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-05-serving-it",
+      "title": "Module 5 · Serving it",
+      "exercises": [
+        {
+          "id": "fastapi-service",
+          "title": "A FastAPI service: a report in, a job out",
+          "steps": [
+            "50"
+          ]
+        },
+        {
+          "id": "dependencies-api-key",
+          "title": "Dependencies: settings, the rota client and an API-key check",
+          "steps": [
+            "52"
+          ]
+        },
+        {
+          "id": "safe-errors-body-limit",
+          "title": "Safe error replies and a limit on the request body",
+          "steps": [
+            "54"
+          ]
+        },
+        {
+          "id": "in-memory-tests",
+          "title": "Testing the service in memory with httpx.ASGITransport",
+          "steps": [
+            "56"
+          ]
+        },
+        {
+          "id": "logs-health-checks",
+          "title": "Structured logs, a request id and health checks",
+          "steps": [
+            "58"
+          ]
+        },
+        {
+          "id": "module-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "59"
           ]
         }
       ]

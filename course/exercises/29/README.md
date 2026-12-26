@@ -10,13 +10,13 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 
 - **The problem.** Checking each report by hand, as step 0.2 does, means a new `if` for every rule, in every place that reads reports, and mypy cannot help: it trusts the hints, not the data.
 - **Our approach.** One Pydantic model for a report: a three-digit room with `[0-9]`, 3 to 200 characters for the issue, a `Literal` for the three urgencies, and `extra="forbid"`, `str_strip_whitespace=True` and `frozen=True` for the whole model. A batch keeps every good report and lists each rejected one by field.
-- **In production?** Yes. Module 5 (planned) uses the same models for the requests and answers of a FastAPI service, which turns them into its OpenAPI description (the machine-readable list of its endpoints). Teams keep the models in one module, so every part of the service checks data the same way.
+- **In production?** Yes. Module 5 uses the same models for the requests and answers of a FastAPI service, which turns them into its OpenAPI description (the machine-readable list of its endpoints). Teams keep the models in one module, so every part of the service checks data the same way.
 
 ### 2.2 · Custom validators and safe error messages
 
 - **The problem.** Room 999 has the right shape and does not exist, and `str(error)` repeats the input and shows the library's internals to whoever sent the request.
 - **Our approach.** A before validator that reads urgencies in any capitals and leaves other types for the `Literal` to refuse; an after validator that raises `PydanticCustomError("unknown_room", ...)`; `hide_input_in_errors=True`; and an answer built from each error's `loc`, `type` and `ctx`, in words from our own table, with status 422. An unknown field's name is repeated only when it is short and plain, and an answer lists at most 10 problems, with a count of the rest.
-- **In production?** Yes. The full error goes to the service's log, as `error.json(include_input=False)`, so no field value that may hold personal data reaches it (the unknown field names still do, so the log is no place for a sender's data either); the caller gets the field and the problem. Module 5 (planned) sends the same answers from FastAPI, with a request body-size limit as well.
+- **In production?** Yes. The full error goes to the service's log, as `error.json(include_input=False)`, so no field value that may hold personal data reaches it (the unknown field names still do, so the log is no place for a sender's data either); the caller gets the field and the problem. Step 5.3 sends the same answers from FastAPI, with a request body-size limit as well.
 
 ### 2.3 · Settings and secrets from the environment
 

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Safe error replies and a limit on the request body",
+  "description": "Replace FastAPI's own 422 answer, which repeats the input, with the safe answer of step 2.2, answer every unexpected error with the same 500 Internal Server Error, and refuse a body over 16 KiB with 413 Content Too Large.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement safe_errors, validation_failed and unexpected_failure, then run the tests and python main.py."
+}

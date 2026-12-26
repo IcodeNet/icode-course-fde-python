@@ -87,4 +87,4 @@ explanation: >-
 - [RFC 6585, section 4: 429 Too Many Requests](https://www.rfc-editor.org/rfc/rfc6585#section-4)
 - [IETF draft: the Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 
-**Next:** Module 5 (planned) serves the maintenance code as a FastAPI service, with an API-key check, safe errors, logs and a health check.
+**Next:** Module 5 serves the maintenance code as a FastAPI service, starting with step 5.1: a report in, a job out.

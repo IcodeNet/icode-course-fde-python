@@ -87,6 +87,11 @@ Learners see step numbers (1.1, 1.2 and so on). Every module ends with a recap.
 - Testing the service itself in memory, with `httpx.ASGITransport`.
 - Structured logs with structlog, and a health check (an endpoint that says whether the service is working).
 
+As written, Module 5 follows this list in five steps and a recap, with three choices made while writing it:
+- The body-size limit is FastAPI's own `max_body_size`, rather than code of our own: the installed FastAPI and Starlette provide it, and a repository test checks how it answers.
+- The health check comes as two, liveness (`/health`) and readiness (`/ready`), and the logs carry a request id, because the team that runs the service needs both to find a request and to know when the service may take traffic.
+- The service is run with uvicorn, and the lessons describe a graceful shutdown through the lifespan. Streaming answers, which AI services often send, are not covered in this module.
+
 **Module 6 · Capstone (advanced): the acme-hotels maintenance log.** This builds the service behind our hotels portfolio project 5, the housekeeping and maintenance log for a synthetic hotel group. Staff report a problem, the system records it as a job (room, issue, urgency), the duty manager assigns it, and a daily summary shows what is still open. A report that is unclear is marked for a person to check. Without a model, "unclear" means the Module 0 cases: no room, a room that does not exist, or no urgency that can be read.
 
 The capstone uses every module before it:
