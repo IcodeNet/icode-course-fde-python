@@ -8,7 +8,7 @@ An AI engineer spends most of the day on ordinary software: reading a customer's
 
 **Who it is for.** You know basic Python: variables, functions, lists, dictionaries, loops and `if`. You can use a terminal and git at a basic level. You need no AI knowledge.
 
-**How it runs.** Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group. Every room, report and member of staff is made up. Each lesson runs on your own computer, offline and at no cost: `npm run setup` installs Python's test runner (pytest) and the three tools that Module 1 uses (uv, ruff and mypy) and the libraries of the later lessons, such as Pydantic and Hypothesis, into the course's own Python environment, so you install nothing else by hand.
+**How it runs.** Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group. Every room, report and member of staff is made up. Each lesson runs on your own computer, offline and at no cost: `npm run setup` installs Python's test runner (pytest), the three tools that Module 1 uses (uv, ruff and mypy), and the libraries of the later lessons, such as Pydantic and Hypothesis, into the course's own Python environment, so you install nothing else by hand.
 
 ```text
 Module 0   start here: the goal, the terms, and a script that breaks

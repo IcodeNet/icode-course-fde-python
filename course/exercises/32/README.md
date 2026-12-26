@@ -4,9 +4,11 @@
 
 Step 3.1 tests code that only computes: a report goes in, an answer comes out. The maintenance service also asks the hotel's staff rota system who is on shift, so that a job can go to an engineer who is at work. That call goes over the network to another team's system, and a test of it has three problems. The rota system may not exist on your computer, or in the CI run. A real call is slow, and it may give a different answer tomorrow. And the cases that matter most, a rota system that is down, slow or sends nonsense, are the ones you cannot make it do on demand.
 
-A **fake** stands in for the other system inside the test. It answers like the real one, from data that the test chooses, and it can fail in exactly the way the test needs: time out, answer 503, or send a web page where a rota should be. [httpx](https://www.python-httpx.org/), the library that makes the calls, has a fake built in: `httpx.MockTransport`. With it the code under test runs unchanged, and the test changes only where the requests go.
+A **fake** stands in for the other system inside the test. It answers like the real one, from data that the test chooses, and it can fail in exactly the way the test needs: time out, answer 503 (service unavailable), or send a web page where a rota should be. [httpx](https://www.python-httpx.org/), the library that makes the calls, has a fake built in: `httpx.MockTransport`. With it the code under test runs unchanged, and the test changes only where the requests go.
 
 ## Theory
+
+**Status codes.** Every web answer starts with a three-digit status code. The ones this step meets are 200 OK (the answer you asked for), 401 Unauthorized (no key or a key the system does not know), 403 Forbidden (a known key that may not do this), 404 Not Found, 500 Internal Server Error, 502 Bad Gateway (a system in front could not reach the one behind it) and 503 Service Unavailable (down or too busy for now). The codes from 500 up mean the other system has a problem of its own.
 
 **A client and its transport.** An `httpx.Client` builds each request: its address, its headers, its timeout. Then its **transport** sends it and brings back the response. The default transport uses the network. `httpx.MockTransport(handler)` is a transport that calls `handler(request)`, a function you write, and returns the `httpx.Response` that the function returns. Nothing leaves your program. The [httpx guide to transports](https://www.python-httpx.org/advanced/transports/) describes it.
 
@@ -24,7 +26,7 @@ client = rota_client(KEY, transport=httpx.MockTransport(fake))
 
 **Faking a failure.** A handler can raise as well as answer. `raise httpx.ReadTimeout("...", request=request)` makes the call fail as a slow system would, at once: `MockTransport` never waits, so a fake that sleeps is not stopped by the timeout, and makes the test slow for nothing. `httpx.ConnectError` stands for a system that cannot be reached. Every httpx timeout is an `httpx.TimeoutException`, and every failure to send or receive is an `httpx.TransportError`, so the code catches those two families rather than each error by name.
 
-**One error of our own.** `engineers_on_shift` turns every way the call can fail into a `RotaError` with one of five messages: timed out, unreachable, our key refused (status 401 or 403), a problem of the rota system's own (any other status that is not 200), or an answer that is not the day's rota. The caller then handles one kind of error, and the duty manager's screen shows words that a person understands. `raise RotaError(TIMED_OUT) from None` leaves httpx's error out of the traceback, as `from None` does in step 2.3. The answer itself is checked with a Pydantic model, `Rota`, exactly as a report is in Module 2: an answer from another system is input too.
+**One error of our own.** `engineers_on_shift` turns every way the call can fail into a `RotaError` with one of five messages: timed out, unreachable, our key refused (401 Unauthorized or 403 Forbidden), a problem of the rota system's own (any other status that is not 200 OK), or an answer that is not the day's rota. The caller then handles one kind of error, and the duty manager's screen shows words that a person understands. `raise RotaError(TIMED_OUT) from None` leaves httpx's error out of the traceback, as `from None` does in step 2.3. The answer itself is checked with a Pydantic model, `Rota`, exactly as a report is in Module 2: an answer from another system is input too.
 
 **An empty list is an answer.** "No engineer on shift" and "we could not ask" are different facts, and the service must not mix them up: a job assigned because the rota looked empty goes to nobody. Three of the planted bugs turn a failure into an empty list, or let httpx's own error escape. Your tests catch them by checking the error and its message, not only that something went wrong.
 
@@ -51,7 +53,7 @@ prompt: How does a fake make a call time out?
 options:
   - It sleeps for longer than the client's timeout
   - It raises httpx.ReadTimeout, because MockTransport never waits and so never times out by itself
-  - It returns status 408
+  - It returns status 408 Request Timeout
 answer: It raises httpx.ReadTimeout, because MockTransport never waits and so never times out by itself
 explanation: >-
   The timeout belongs to the network transport. MockTransport calls the handler and returns what it returns, so a
@@ -60,7 +62,7 @@ explanation: >-
 
 ```question
 id: empty-list
-prompt: The rota system answers 503. Why must engineers_on_shift raise RotaError rather than return an empty list?
+prompt: The rota system answers 503 Service Unavailable. Why must engineers_on_shift raise RotaError rather than return an empty list?
 options:
   - Because an empty list would say that no engineer is on shift, which is a different fact from "we could not ask"
   - Because Python cannot return an empty list after a 503

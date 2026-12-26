@@ -6,7 +6,7 @@ Since step 0.1 every step has come with its tests, in `test_main.py`, and they h
 
 A test is only worth having if it fails when the code is wrong. A test that calls the code and checks nothing passes on good code and bad code alike. So this step checks your tests the way a reviewer would: it plants a bug in a copy of the code, runs your tests on it, and expects at least one of them to fail. A copy of the code with one small bug planted on purpose is called a **mutant**, and a test that fails on it has **caught** (or killed) it. The step plants six, one at a time.
 
-Two pytest features keep tests short and clear. A **fixture** prepares something that many tests need, such as a good report, so each test starts from the same place and says only what it changes. A **parametrised test** runs the same check on a table of cases, one row per case, so six urgencies or five bad reports are six or five lines, not six or five copies of a function.
+Two pytest features keep tests short and clear. A **fixture** prepares something that many tests need, such as a good report, so each test starts from the same place and says only what it changes. A **parametrised test** runs the same check on a table of cases, one row per case, so six queue cases or five bad reports are six or five lines, not six or five copies of a function.
 
 ## Theory
 

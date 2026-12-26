@@ -66,6 +66,7 @@ def test_a_timeout_becomes_a_rota_error():
     assert str(error.value) == TIMED_OUT
 
 
+# 500 Internal Server Error, 502 Bad Gateway and 503 Service Unavailable.
 @pytest.mark.parametrize("status", [500, 502, 503])
 def test_a_server_error_becomes_a_rota_error(status):
     with pytest.raises(RotaError) as error:

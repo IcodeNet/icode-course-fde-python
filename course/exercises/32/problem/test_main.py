@@ -117,7 +117,7 @@ def test_a_rota_error_leaves_out_what_httpx_raised():
 
 # Names that skip a test, expect it to fail, or look at files, the environment or the code's text instead of running it.
 # A test that uses one can pass without checking the behaviour, so the step refuses them. Names are matched whole.
-REFUSED = {
+REFUSED_NAMES = {
     "skip",
     "skipif",
     "xfail",
@@ -157,7 +157,7 @@ def decorator_names(function):
 
 
 def test_your_tests_never_skip_or_read_the_code():
-    found = sorted({name for name in names(tree()) if name in REFUSED or name.startswith("__")})
+    found = sorted({name for name in names(tree()) if name in REFUSED_NAMES or name.startswith("__")})
     assert not found, f"test_rota.py uses {', '.join(found)}: a test must run the code and check what it does"
 
 

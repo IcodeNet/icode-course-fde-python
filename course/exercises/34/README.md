@@ -95,7 +95,7 @@ explanation: >-
 Read `test_main.py` first: examples of `visible_characters` and of the new rule, then the checks of your own tests and the four bugs. Then:
 
 1. In `main.py`, implement `visible_characters(text)` as its docstring says. The validator `issue_can_be_read` already calls it.
-2. In `test_properties.py`, `readable` is any text for now. Narrow it to 3 to 200 letters and digits, as the comment above it says. Leave it as it is at first, write test 2 below, and see the input that Hypothesis reports: any text is not always a readable issue.
+2. In `test_properties.py`, `readable` is any text for now. Leave it as it is at first, write test 2 below, and see the input that Hypothesis reports: any text is not always a readable issue. Then narrow `readable` to 3 to 200 letters and digits, as the comment above it says.
 3. Write the three properties that the comments describe.
 
 Press **Run tests**. A message such as `your tests pass with this bug planted: ...` names a bug that your properties miss. Then, in a second terminal, from the `course` folder:

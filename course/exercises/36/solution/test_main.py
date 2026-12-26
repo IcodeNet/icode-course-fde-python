@@ -50,7 +50,7 @@ def test_who_is_on_at_the_handovers():
 
 # Names that skip a test, expect it to fail, or look at files, the environment or the code's text instead of running it.
 # A test that uses one can pass without checking the behaviour, so the step refuses them. Names are matched whole.
-REFUSED = {
+REFUSED_NAMES = {
     "skip",
     "skipif",
     "xfail",
@@ -90,7 +90,7 @@ def decorator_names(function):
 
 
 def test_your_tests_never_skip_or_read_the_code():
-    found = sorted({name for name in names(tree()) if name in REFUSED or name.startswith("__")})
+    found = sorted({name for name in names(tree()) if name in REFUSED_NAMES or name.startswith("__")})
     assert not found, f"test_shifts.py uses {', '.join(found)}: a test must run the code and check what it does"
 
 
@@ -138,7 +138,7 @@ BUGS = [
     ),
     Bug(
         "start-excluded",
-        "a shift is not yet under way at its start, so at 14:00 nobody is on",
+        "a shift is not yet under way at its start, so at 14:00 no engineer is on",
         patch=(
             "real = main.on_shift\n"
             "main.on_shift = lambda start, end, at: real(start, end, at) and (at != start or start == end)"

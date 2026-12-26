@@ -49,7 +49,7 @@ def test_a_timeout_becomes_a_rota_error():
     raise NotImplementedError("Not implemented: test_a_timeout_becomes_a_rota_error")
 
 
-# 4. Parametrised over 500, 502 and 503: RotaError with FAILED.
+# 4. Parametrised over 500 Internal Server Error, 502 Bad Gateway and 503 Service Unavailable: RotaError with FAILED.
 def test_a_server_error_becomes_a_rota_error():
     raise NotImplementedError("Not implemented: test_a_server_error_becomes_a_rota_error")
 
