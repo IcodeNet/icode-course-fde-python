@@ -66,6 +66,8 @@ ruff==0.17.8
     # via icode-course-fde-python (pyproject.toml)
 sortedcontainers==2.4.0
     # via hypothesis
+tenacity==9.2.1
+    # via icode-course-fde-python (pyproject.toml)
 typing-extensions==4.16.0
     # via
     #   anyio
