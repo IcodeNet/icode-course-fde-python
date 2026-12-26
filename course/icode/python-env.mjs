@@ -3,7 +3,7 @@
 // Windows) goes first on PATH for every course command (run.mjs, acceptance.mjs).
 //
 //   node icode/python-env.mjs setup    create .venv and install the pinned packages (the track's `setup` script)
-//   node icode/python-env.mjs doctor   check Python, the packages (Pydantic, httpx, Hypothesis, tenacity and FastAPI among them) and the uv, ruff and mypy commands (the track's `doctor` script)
+//   node icode/python-env.mjs doctor   check Python, the packages (Pydantic, httpx, Hypothesis, tenacity, FastAPI and SQLAlchemy among them) and the uv, ruff and mypy commands (the track's `doctor` script)
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
@@ -15,8 +15,10 @@ export const MIN_PYTHON = [3, 12];
 export const TOOLS = ["uv", "ruff", "mypy"];
 // The libraries that the lessons import, by package name and by the name Python imports them as: Pydantic and
 // pydantic-settings in Module 2; httpx, Hypothesis and pytest-cov (the coverage plugin for pytest) in Module 3; tenacity
-// (retries) in Module 4; FastAPI, uvicorn (the server that runs it) and structlog (structured logs) in Module 5. The
-// doctor imports each.
+// (retries) in Module 4; FastAPI, uvicorn (the server that runs it) and structlog (structured logs) in Module 5;
+// SQLAlchemy (the database layer), aiosqlite (its async SQLite driver), greenlet (which SQLAlchemy's async mode runs on),
+// Alembic (migrations), tzdata (time zone rules, for computers without their own) and PyYAML (reading the CI workflow)
+// in Module 6. The doctor imports each.
 export const LIBRARIES = {
   pydantic: "pydantic",
   "pydantic-settings": "pydantic_settings",
@@ -27,6 +29,12 @@ export const LIBRARIES = {
   fastapi: "fastapi",
   uvicorn: "uvicorn",
   structlog: "structlog",
+  sqlalchemy: "sqlalchemy",
+  aiosqlite: "aiosqlite",
+  greenlet: "greenlet",
+  alembic: "alembic",
+  tzdata: "tzdata",
+  pyyaml: "yaml",
 };
 const PYTHON_DOWNLOAD = "https://www.python.org/downloads/";
 
