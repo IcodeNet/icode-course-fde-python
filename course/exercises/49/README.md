@@ -10,7 +10,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 
 - **The problem.** One timeout of 5 seconds, from nowhere, and one message for every way of running out of time, so nobody knows whether the request may be sent again.
 - **Our approach.** httpx's four limits set on purpose: connect 2 seconds, write 5, pool 1, and read 5, chosen as twice the 99th percentile of measured answers. `after_timeout` says which limit ran out and whether the request may be sent again: always after a connect or pool timeout, and after a read or write timeout only for an idempotent method.
-- **In production?** Yes. Teams take the answer times from their monitoring rather than a list in the code, and look at the timeouts again when the other system changes. Each of the four limits is for one wait, so they also set a deadline for the whole call, as step 4.4 does.
+- **In production?** Yes. Teams take the answer times from their monitoring rather than a list in the code, and look at the timeouts again when the other system changes. Each of the four limits is for one wait, so they also set a deadline for the retries, as step 4.4 does, and wrap the whole call in `asyncio.timeout(...)` when it needs a hard limit.
 
 ### 4.2 · A week at once: async calls and a cap on how many are in flight
 
@@ -27,7 +27,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 4.4 · Retries with tenacity: back-off, jitter, Retry-After and a deadline
 
 - **The problem.** Many failures pass in a moment, and careless retries make them worse: they retry requests that are wrong, pile onto a struggling system, and all come back at once.
-- **Our approach.** tenacity's `AsyncRetrying`, retrying only timeouts, failures to connect and the statuses that mean "not now" (408, 429, 502, 503 and 504), with full jitter up to a doubling cap, the rota system's own Retry-After when it sends one, every attempt through the rate limit, and at most four attempts within a 10-second deadline.
+- **Our approach.** tenacity's `AsyncRetrying`, retrying only timeouts, failures to connect and the statuses that mean "not now" (408 Request Timeout, 429 Too Many Requests, 502 Bad Gateway, 503 Service Unavailable and 504 Gateway Timeout), with full jitter up to a doubling cap, the rota system's own Retry-After when it sends one, every attempt through the rate limit, and at most four attempts, none begun after a 10-second deadline.
 - **In production?** Yes. Teams also log each retry, so that a system that needs many shows up before it fails, and cap retries across the whole service with a retry budget. When a system keeps failing, a **circuit breaker** stops calling it for a while, so that callers get an answer at once instead of waiting through every retry; this course does not build one.
 
 ### 4.5 · Safe to repeat: a POST retried with an idempotency key
@@ -56,11 +56,11 @@ id: recap-retry-or-not
 prompt: A POST with an idempotency key gets 503 Service Unavailable, and a GET gets 404 Not Found. Which is retried?
 options:
   - Both
-  - The POST, because 503 means "not now" and the key makes it safe to repeat; the 404 means the request is wrong
+  - The POST, because 503 Service Unavailable means "not now" and the key makes it safe to repeat; 404 Not Found means the request is wrong
   - The GET, because GET is idempotent
-answer: The POST, because 503 means "not now" and the key makes it safe to repeat; the 404 means the request is wrong
+answer: The POST, because 503 Service Unavailable means "not now" and the key makes it safe to repeat; 404 Not Found means the request is wrong
 explanation: >-
-  A retry needs two things: a failure that may pass, and a request that may be sent twice. The 404 fails the first,
+  A retry needs two things: a failure that may pass, and a request that may be sent twice. The 404 Not Found fails the first,
   however safe a GET is to repeat.
 ```
 

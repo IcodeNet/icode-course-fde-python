@@ -5,6 +5,7 @@ real wait would, and FrozenTime.sleep only records it, as if every call arrived 
 """
 
 import asyncio
+import time
 from datetime import date
 
 import httpx
@@ -135,11 +136,15 @@ class FakeRota:
         self.fake_time = fake_time
         self.fails_on = fails_on
         self.started = []
+        self.in_flight = 0
 
     async def __call__(self, request):
         day = request.url.params["day"]
         self.started.append((day, self.fake_time.now))
-        await asyncio.sleep(0)
+        self.in_flight += 1
+        for _ in range(3):
+            await asyncio.sleep(0)
+        self.in_flight -= 1
         if day == self.fails_on:
             return httpx.Response(503)
         return httpx.Response(200, json={"day": day, "on_shift": [{"name": "Robin", "role": "engineer"}]})
@@ -164,6 +169,30 @@ def test_with_a_frozen_clock_each_call_of_the_week_waits_for_its_own_start():
     fake = FrozenTime()
     asyncio.run(week(FakeRota(fake), limit_on(fake), at_once=7))
     assert sorted(fake.sleeps) == pytest.approx([0.2, 0.4, 0.6, 0.8, 1.0, 1.2])
+
+
+def test_a_task_waiting_for_the_limit_holds_no_place_in_the_semaphore():
+    # One place at a time. A task that waits for the limit before it takes the place sleeps while another call is in
+    # flight. A task that took the place first would hold it while it slept, and no call would be in flight then.
+    class Watching(FrozenTime):
+        def __init__(self):
+            super().__init__()
+            self.in_flight_while_sleeping = []
+
+        async def sleep(self, seconds):
+            self.in_flight_while_sleeping.append(rota.in_flight)
+            await super().sleep(seconds)
+
+    fake = Watching()
+    rota = FakeRota(fake)
+    asyncio.run(week(rota, limit_on(fake), at_once=1))
+    assert max(fake.in_flight_while_sleeping) == 1
+
+
+def test_by_default_the_limit_uses_the_real_monotonic_clock_and_asyncio_sleep():
+    limit = RateLimit(5)
+    assert limit.clock is time.monotonic
+    assert limit.sleep is asyncio.sleep
 
 
 def test_no_call_is_sent_before_the_limit_lets_it_start():

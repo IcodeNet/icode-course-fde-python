@@ -72,7 +72,7 @@ Learners see step numbers (1.1, 1.2 and so on). Every module ends with a recap.
 **Module 4 · Talking to other systems.** Real reports come with a booking system and a staff rota behind them.
 - httpx calls, and the four timeouts httpx applies to each call: connect, read, write and waiting for a pool connection.
 - Running many calls at once with async, and capping how many are in flight with an asyncio.Semaphore.
-- A rate limit of calls per second: a small limiter of our own, with its clock and its sleep passed in, so that the tests use a fake clock and never wait. aiolimiter, the usual library, reads the event loop's own clock, which a test cannot replace. Every retry goes through the limiter again.
+- A rate limit of calls per second: a small limiter of our own, with its clock and its sleep passed in, so that the tests use a fake clock and never wait. aiolimiter, the usual library, reads the event loop's own clock, which a test can fake only by replacing the event loop's clock, so this course passes its own clock in instead. Every retry goes through the limiter again.
 - Retries with tenacity:
   - which errors are retried: connection errors, timeouts, 408 "request timeout", 429 "too many requests", and the gateway and availability errors 502, 503 and 504;
   - which are not: other 4xx errors, which mean the request itself is wrong;

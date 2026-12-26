@@ -102,14 +102,14 @@ class CountingLimit(RateLimit):
         await super().wait()
 
 
-def call(rota, fake=None, rng=None):
+def call(rota, fake=None, rng=None, now=lambda: NEW_YEAR):
     fake = fake or FakeTime()
     limit = CountingLimit(fake)
 
     async def run():
         async with rota_client(SecretStr("spec-key"), transport=httpx.MockTransport(rota)) as client:
             return await engineers_with_retries(
-                client, DAY, limit, clock=fake.clock, sleep=fake.sleep, rng=rng or Highest()
+                client, DAY, limit, clock=fake.clock, sleep=fake.sleep, rng=rng or Highest(), now=now
             )
 
     return asyncio.run(run()), fake, limit
@@ -137,8 +137,23 @@ def failure(rota, fake=None, rng=None):
         ("soon", None),
         ("-5", None),
         ("1.5", None),
+        ("\u00b2", None),
+        ("\u0663", None),
     ],
-    ids=["seconds", "zero", "spaces", "a-date", "a-date-in-the-past", "none", "empty", "words", "negative", "fraction"],
+    ids=[
+        "seconds",
+        "zero",
+        "spaces",
+        "a-date",
+        "a-date-in-the-past",
+        "none",
+        "empty",
+        "words",
+        "negative",
+        "fraction",
+        "superscript-two",
+        "arabic-indic-three",
+    ],
 )
 def test_retry_after_seconds(value, seconds):
     assert retry_after_seconds(value, NEW_YEAR) == seconds
@@ -268,6 +283,19 @@ def test_retry_after_on_503_is_honoured_too():
 def test_a_retry_after_that_makes_no_sense_falls_back_to_the_back_off():
     rota = Scripted(status(429, **{"Retry-After": "soon"}), ok())
     assert call(rota)[1].sleeps == [0.5]
+
+
+def test_a_retry_after_date_is_waited_for_from_now():
+    rota = Scripted(status(429, **{"Retry-After": "Fri, 01 Jan 2027 00:00:03 GMT"}), ok())
+    assert call(rota, now=lambda: NEW_YEAR)[1].sleeps == [3.0]
+
+
+def test_a_retry_after_byte_that_is_not_an_ascii_digit_falls_back_to_the_back_off():
+    # Byte 0xB2 reads as "\u00b2", a superscript two: a digit to str.isdigit(), and not a number of seconds.
+    rota = Scripted(httpx.Response(429, headers=[(b"Retry-After", b"\xb2")]), ok())
+    names, fake, _ = call(rota)
+    assert names == ["Robin"]
+    assert fake.sleeps == [0.5]
 
 
 def test_a_retry_after_beyond_the_deadline_stops_at_once():

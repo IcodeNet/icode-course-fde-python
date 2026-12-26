@@ -132,17 +132,22 @@ async def call_out_once(client: httpx.AsyncClient, job: Job, key: str | None) ->
     raise NotImplementedError("Not implemented: call_out_once")
 
 
+def utc_now() -> datetime:
+    """The time now, in UTC: what a Retry-After date is compared with."""
+    return datetime.now(UTC)
+
+
 def retry_after_seconds(value: str | None, now: datetime) -> float | None:
     """How long a Retry-After header asks us to wait, in seconds, or None when none makes sense (step 4.4).
 
-    The header is either a whole number of seconds, such as "120", or a date, such as
+    The header is either a whole number of seconds in the digits 0 to 9, such as "120", or a date, such as
     "Fri, 01 Jan 2027 00:00:30 GMT" (email.utils.parsedate_to_datetime reads it). A date gives the seconds from `now`
     until it, and 0.0 when it has passed. Spaces around the value are ignored; anything else is None.
     """
     if value is None:
         return None
     value = value.strip()
-    if value.isdigit():
+    if value.isascii() and value.isdigit():
         return float(value)
     try:
         when = parsedate_to_datetime(value)
@@ -176,13 +181,15 @@ async def call_out_engineer(
     clock: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     rng: random.Random | None = None,
+    now: Callable[[], datetime] = utc_now,
 ) -> CallOut:
     """Call out an engineer for `job`, with the retries of step 4.4.
 
     Make the idempotency key once, with make_key(), before the first attempt, and send the same key with every
     attempt; when make_key is None, send none. Each attempt waits for `limit`, then calls call_out_once. Retry a
-    RotaError whose safe_to_retry is true, wait for Retry-After or backoff(), stop after ATTEMPTS attempts or at
-    DEADLINE, and raise the last RotaError itself, exactly as engineers_with_retries does in step 4.4.
+    RotaError whose safe_to_retry is true, wait for Retry-After (read with now()) or backoff(), stop after ATTEMPTS
+    attempts or when the next wait would end after DEADLINE, and raise the last RotaError itself, exactly as
+    engineers_with_retries does in step 4.4.
     """
     raise NotImplementedError("Not implemented: call_out_engineer")
 

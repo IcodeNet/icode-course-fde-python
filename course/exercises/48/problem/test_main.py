@@ -8,7 +8,7 @@ chosen way: "before" fails before the call-out is made, "after" makes it and the
 import asyncio
 import json
 import uuid
-from datetime import date
+from datetime import UTC, date, datetime
 
 import httpx
 import pytest
@@ -32,6 +32,7 @@ from main import (
     call_out_engineer,
     call_out_once,
     new_key,
+    retry_after_seconds,
     rota_client,
 )
 
@@ -100,14 +101,14 @@ def keys(*values):
     return lambda: made.pop(0)
 
 
-def call(rota, make_key=new_key, fake=None):
+def call(rota, make_key=new_key, fake=None, now=lambda: datetime(2027, 1, 1, tzinfo=UTC)):
     fake = fake or FakeTime()
 
     async def run():
         async with rota_client(SecretStr("spec-key"), transport=httpx.MockTransport(rota)) as client:
             limit = RateLimit(5.0, clock=fake.clock, sleep=fake.sleep)
             return await call_out_engineer(
-                client, JOB, limit, make_key=make_key, clock=fake.clock, sleep=fake.sleep, rng=Highest()
+                client, JOB, limit, make_key=make_key, clock=fake.clock, sleep=fake.sleep, rng=Highest(), now=now
             )
 
     return asyncio.run(run())
@@ -271,6 +272,28 @@ def test_retry_after_is_honoured():
     rota = FakeRotaSystem(httpx.Response(429, headers={"Retry-After": "2"}))
     assert call(rota, fake=fake).engineer == "Robin"
     assert fake.sleeps == [2.0]
+
+
+def test_a_retry_after_date_is_waited_for_from_now():
+    fake = FakeTime()
+    rota = FakeRotaSystem(httpx.Response(503, headers={"Retry-After": "Fri, 01 Jan 2027 00:00:02 GMT"}))
+    call(rota, fake=fake, now=lambda: datetime(2027, 1, 1, tzinfo=UTC))
+    assert fake.sleeps == [2.0]
+
+
+@pytest.mark.parametrize(
+    "value", ["\u00b2", "\u0663", "1.5", "-5"], ids=["superscript-two", "arabic-indic-three", "fraction", "negative"]
+)
+def test_only_the_ascii_digits_0_to_9_are_seconds(value):
+    assert retry_after_seconds(value, datetime(2027, 1, 1, tzinfo=UTC)) is None
+
+
+def test_a_retry_after_byte_that_is_not_an_ascii_digit_falls_back_to_the_back_off():
+    # Byte 0xB2 reads as "\u00b2", a superscript two: a digit to str.isdigit(), and not a number of seconds.
+    fake = FakeTime()
+    rota = FakeRotaSystem(httpx.Response(429, headers=[(b"Retry-After", b"\xb2")]))
+    assert call(rota, fake=fake).engineer == "Robin"
+    assert fake.sleeps == [0.5]
 
 
 def test_new_key_is_a_random_uuid():

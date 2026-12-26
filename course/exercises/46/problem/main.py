@@ -28,7 +28,7 @@ PER_SECOND = 5.0
 RETRY_STATUSES = frozenset({408, 429, 502, 503, 504})
 # The most attempts for one call, the first one included.
 ATTEMPTS = 4
-# The longest that all the attempts and the waits between them may take together, in seconds.
+# No retry begins whose wait would end more than this many seconds after the first attempt began.
 DEADLINE = 10.0
 # The back-off, in seconds: the longest wait after the first failed attempt, doubled after each one, up to MOST_WAIT.
 FIRST_WAIT = 0.5
@@ -142,10 +142,15 @@ async def engineers_on_shift(client: httpx.AsyncClient, day: date) -> list[str]:
     return [staff.name for staff in rota.on_shift if staff.role == "engineer"]
 
 
+def utc_now() -> datetime:
+    """The time now, in UTC: what a Retry-After date is compared with."""
+    return datetime.now(UTC)
+
+
 def retry_after_seconds(value: str | None, now: datetime) -> float | None:
     """How long a Retry-After header asks us to wait, in seconds, or None when there is none that makes sense.
 
-    The header is either a whole number of seconds, such as "120", or a date, such as
+    The header is either a whole number of seconds in the digits 0 to 9, such as "120", or a date, such as
     "Fri, 01 Jan 2027 00:00:30 GMT" (email.utils.parsedate_to_datetime reads it). A date gives the seconds from `now`
     until it, and 0.0 when it has passed. Spaces around the value are ignored; anything else is None.
     """
@@ -169,15 +174,17 @@ async def engineers_with_retries(
     clock: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     rng: random.Random | None = None,
+    now: Callable[[], datetime] = utc_now,
 ) -> list[str]:
     """engineers_on_shift, tried again with tenacity's AsyncRetrying after a failure that is safe to retry.
 
     - Every attempt waits for `limit` first, then calls engineers_on_shift.
     - Retry only a RotaError whose safe_to_retry is true; any other error is raised at once.
-    - Wait before each retry for the rota system's Retry-After, read by retry_after_seconds with the time now in UTC,
-      when it sent one that makes sense, and otherwise for backoff(attempt, rng).
+    - Wait before each retry for the rota system's Retry-After, read by retry_after_seconds with now(), when it
+      sent one that makes sense, and otherwise for backoff(attempt, rng).
     - Stop after ATTEMPTS attempts, or when the time since the first attempt began, measured with `clock`, plus the
-      next wait would pass DEADLINE.
+      next wait would pass DEADLINE: the deadline decides whether another attempt may begin, and each attempt is
+      limited only by its four timeouts.
     - After the last attempt, raise its RotaError itself (reraise=True). `sleep` does every wait.
     """
     raise NotImplementedError("Not implemented: engineers_with_retries")

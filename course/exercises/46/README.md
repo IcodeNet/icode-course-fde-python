@@ -4,7 +4,7 @@
 
 Steps 4.1 to 4.3 make every call to the rota system safe to send: four timeouts, a cap on calls in flight and a limit on calls per second. A call can still fail, and many failures last only a moment: a connection that drops, a rota system that is restarting, a 503 Service Unavailable while it is busy. Shown at once to the duty manager, each one is an error message for a problem that would have gone away a second later.
 
-A **retry** sends the same request again after a failure. Done carelessly, it makes things worse. Retrying a request that is wrong, such as one with a refused key, fails again every time. Retrying at once, again and again, piles more calls onto a system that is already struggling, and if every client does it at the same moment, they all come back together. This step retries the way production teams do: only failures that mean "not now", after a growing and random wait, for as long as the other system asks when it says so, and never past one deadline for the whole call. [tenacity](https://tenacity.readthedocs.io/en/latest/), a Python library for retries, runs the attempts; the decisions are ours.
+A **retry** sends the same request again after a failure. Done carelessly, it makes things worse. Retrying a request that is wrong, such as one with a refused key, fails again every time. Retrying at once, again and again, piles more calls onto a system that is already struggling, and if every client does it at the same moment, they all come back together. This step retries the way production teams do: only failures that mean "not now", after a growing and random wait, for as long as the other system asks when it says so, and with no new attempt once one deadline would be passed. [tenacity](https://tenacity.readthedocs.io/en/latest/), a Python library for retries, runs the attempts; the decisions are ours.
 
 ## Theory
 
@@ -19,7 +19,7 @@ A retry is also safe only for a request that may be sent twice. This call is a G
 
 **Retry-After.** A 429 Too Many Requests or a 503 Service Unavailable may carry a `Retry-After` header that says how long to wait: a whole number of seconds, such as `120`, or a date, such as `Fri, 01 Jan 2027 00:00:30 GMT` ([RFC 9110, section 10.2.3](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3)). When the rota system says it, wait for exactly that rather than for our own guess. `email.utils.parsedate_to_datetime` reads the date form, the same format that email dates use. A value that is neither is ignored, and the back-off applies.
 
-**One deadline for everything.** Four attempts with a 5-second read timeout each, plus the waits, could keep the duty manager waiting for half a minute. So the whole call has a **deadline**, 10 seconds from the start of the first attempt: no wait begins that would end after it. A Retry-After of 30 seconds therefore stops at once and shows the reason, rather than waiting half a minute to try. The deadline is measured with the same injected `clock` as the rate limit, so the tests check it with a fake clock.
+**One deadline for the retries.** Four attempts with a 5-second read timeout each, plus the waits, could keep the duty manager waiting for half a minute. So the retries have a **deadline**, 10 seconds from the start of the first attempt: no wait begins that would end after it, so no attempt begins after it. A Retry-After of 30 seconds therefore stops at once and shows the reason, rather than waiting half a minute to try. The deadline decides whether another attempt may begin; it does not stop an attempt that is running. One attempt is limited only by its four timeouts, so an attempt that begins at 9.9 seconds, or an answer that trickles in, can end after 10 seconds: one of this step's tests ends at 10.5. For a hard limit on the whole call, production code also wraps it in `async with asyncio.timeout(10):`, which cancels whatever is running when the time is up ([asyncio timeouts](https://docs.python.org/3/library/asyncio-task.html#timeouts)). The deadline is measured with the same injected `clock` as the rate limit, so the tests check it with a fake clock.
 
 **Every attempt goes through the limit.** Each attempt waits for the rate limit from step 4.3 before it calls. Retries are extra calls, and a client whose retries skip its own limit sends most when the other system can take least.
 
@@ -40,7 +40,7 @@ async for attempt in retrying:
 
 A retry loop by hand is about fifteen lines, and tenacity does the same with each decision named. Course 2 of the track (planned) uses it for calls to language models, which fail in the same ways.
 
-**A retry budget.** In a large service, teams also cap retries across all calls, for example at one retry for every ten calls, so that a slow rota system does not get many times its normal traffic. This step's limit of four attempts and one deadline is the same idea for a single call.
+**A retry budget.** In a large service, teams also cap retries across all calls, for example at one retry for every ten calls, so that a slow rota system does not get many times its normal traffic. This step's limit of four attempts and a deadline for the retries is the same idea for a single call.
 
 ## Check questions
 
@@ -53,7 +53,7 @@ options:
   - 404 Not Found, because the page may appear
 answer: 503 Service Unavailable, because it means the rota system is busy or restarting for now
 explanation: >-
-  503 says "not now". 401 and 404 say that the request itself is wrong, so the same request fails again every time,
+  503 Service Unavailable says "not now". 401 Unauthorized and 404 Not Found say that the request itself is wrong, so the same request fails again every time,
   and retrying only adds load.
 ```
 
@@ -97,7 +97,7 @@ explanation: >-
 
 Read `test_main.py` first: its fake rota system gives scripted answers, one per attempt, and `Highest` makes every jitter the longest allowed, so each test knows the waits exactly. Then, in `main.py`:
 
-1. Implement `retry_after_seconds(value, now)`: digits are seconds (`str.isdigit()`), a date is read with `parsedate_to_datetime`, a date in the past is 0.0, and anything else is `None`.
+1. Implement `retry_after_seconds(value, now)`: the digits 0 to 9 are seconds (`value.isascii() and value.isdigit()`: `isdigit()` alone also accepts digits such as `²` and `٣`, which are not seconds), a date is read with `parsedate_to_datetime`, a date in the past is 0.0, and anything else is `None`.
 2. Implement `backoff(attempt, rng)`: full jitter up to the doubling cap.
 3. Implement `engineers_with_retries(...)` with `AsyncRetrying`, as its docstring says. Write `wait` and `stop` as functions inside it, so that they can use `clock`, `rng` and the start time.
 
@@ -114,4 +114,4 @@ mypy main.py
 
 ## Recap and next
 
-The rota call now survives the failures that pass: it retries only "not now", waits longer and at random each time, does what the rota system asks, goes through the rate limit on every attempt, and gives up with the real reason at the deadline. **Next:** step 4.5 makes a call that changes data, a POST, safe to retry, with an idempotency key.
+The rota call now survives the failures that pass: it retries only "not now", waits longer and at random each time, does what the rota system asks, goes through the rate limit on every attempt, and begins no attempt past the deadline, giving up with the real reason. **Next:** step 4.5 makes a call that changes data, a POST, safe to retry, with an idempotency key.

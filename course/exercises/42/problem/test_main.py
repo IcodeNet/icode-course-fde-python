@@ -145,9 +145,20 @@ def test_a_day_that_fails_raises_its_rota_error_not_a_group():
 
 def test_after_a_failure_the_calls_still_waiting_are_never_sent():
     # One at a time: Monday, Tuesday, then Wednesday fails. Thursday may already be let in when Wednesday frees its
-    # place, and the TaskGroup cancels the rest, so Friday to Sunday never reach the rota system.
+    # place, and the TaskGroup cancels the rest, so Friday to Sunday never reach the rota system. The client and the
+    # event loop stay alive for a while after the failure, so a call left running (as asyncio.gather leaves it) shows.
     fake = FakeRota(fails_on="2026-12-30")
-    with pytest.raises(RotaError):
-        asyncio.run(week(fake, at_once=1))
+
+    async def fail_then_wait():
+        async with rota_client(SecretStr("spec-key"), transport=httpx.MockTransport(fake)) as client:
+            try:
+                await week_of_engineers(client, MONDAY, at_once=1)
+            except RotaError:
+                for _ in range(100):
+                    await asyncio.sleep(0)
+                return
+        raise AssertionError("week_of_engineers did not raise RotaError")
+
+    asyncio.run(fail_then_wait())
     assert fake.days[:3] == ["2026-12-28", "2026-12-29", "2026-12-30"]
     assert len(fake.days) <= 4

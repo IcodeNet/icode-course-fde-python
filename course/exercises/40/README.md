@@ -21,7 +21,7 @@ All four are subclasses of `httpx.TimeoutException`, which is why step 3.2 can c
 
 **The pool.** A client keeps connections open and reuses them, which saves the time it takes to open a new one. Those open connections are its **pool**, and httpx allows at most 100 at once by default ([resource limits](https://www.python-httpx.org/advanced/resource-limits/)). When all of them are in use, the next call waits for one to come free, and the pool timeout limits that wait. Running out of it means that this program is making too many calls at once, not that the rota system is slow: step 4.2 sends many calls at once and caps them.
 
-**Each limit is for one wait, not the whole call.** The read timeout restarts every time a piece of the answer arrives. A rota system that sends one byte every 4 seconds never trips a 5-second read timeout, and the call can take minutes. A limit on the whole call, a **deadline**, is a separate thing, and step 4.4 adds one around all the attempts together.
+**Each limit is for one wait, not the whole call.** The read timeout restarts every time a piece of the answer arrives. A rota system that sends one byte every 4 seconds never trips a 5-second read timeout, and the call can take minutes. A limit across attempts, a **deadline**, is a separate thing: step 4.4 adds one that decides whether another attempt may begin. Even then, one attempt is limited only by its four timeouts; a hard limit on the whole call wraps it in `asyncio.timeout(...)`, from Python's [asyncio](https://docs.python.org/3/library/asyncio-task.html#timeouts).
 
 **Choosing the four.**
 
@@ -61,7 +61,8 @@ options:
   - Only if the connect timeout is longer
 answer: Yes, because the read timeout restarts each time a piece of the answer arrives, so a slow trickle never trips it
 explanation: >-
-  Each of httpx's four limits covers one wait. A limit on the whole call is a deadline, which step 4.4 adds.
+  Each of httpx's four limits covers one wait. Step 4.4's deadline decides whether another attempt may begin, and a
+  hard limit on the whole call wraps it in asyncio.timeout(...).
 ```
 
 ```question

@@ -1,7 +1,9 @@
-"""The tenacity behaviour that step 4.4 describes, checked with the real library and a fake sleep."""
+"""The tenacity and header behaviour that steps 4.4 and 4.5 describe, checked with the real libraries."""
 
 import asyncio
 
+import httpx
+import pytest
 from tenacity import AsyncRetrying, RetryError, retry_if_exception_type, stop_after_attempt
 
 
@@ -49,3 +51,14 @@ def test_an_error_that_is_not_retried_is_raised_at_once():
     sleeps, error = run(retry=retry_if_exception_type(KeyError), stop=stop_after_attempt(5), reraise=True)
     assert isinstance(error, Busy)
     assert sleeps == []
+
+
+def test_isdigit_accepts_digits_that_are_not_0_to_9_so_retry_after_checks_isascii_too():
+    # Steps 4.4 and 4.5 read Retry-After seconds only from the digits 0 to 9. httpx reads header bytes as Latin-1,
+    # so byte 0xB2 becomes a superscript two, which str.isdigit() accepts and float() refuses.
+    value = httpx.Response(429, headers=[(b"Retry-After", b"\xb2")]).headers["Retry-After"]
+    assert value == "\u00b2"
+    assert value.isdigit() and not value.isascii()
+    with pytest.raises(ValueError):
+        float(value)
+    assert "\u0663".isdigit() and float("\u0663") == 3.0
