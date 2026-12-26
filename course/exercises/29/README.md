@@ -15,8 +15,8 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 2.2 · Custom validators and safe error messages
 
 - **The problem.** Room 999 has the right shape and does not exist, and `str(error)` repeats the input and shows the library's internals to whoever sent the request.
-- **Our approach.** A before validator that reads urgencies in any capitals and leaves other types for the `Literal` to refuse; an after validator that raises `PydanticCustomError("unknown_room", ...)`; `hide_input_in_errors=True`; and an answer built from each error's `loc`, `type` and `ctx`, in words from our own table, with status 422.
-- **In production?** Yes. The full error goes to the service's log, without the input when it may hold personal data; the caller gets the field and the problem. Module 5 (planned) sends the same answers from FastAPI, with a request body-size limit as well.
+- **Our approach.** A before validator that reads urgencies in any capitals and leaves other types for the `Literal` to refuse; an after validator that raises `PydanticCustomError("unknown_room", ...)`; `hide_input_in_errors=True`; and an answer built from each error's `loc`, `type` and `ctx`, in words from our own table, with status 422. An unknown field's name is repeated only when it is short and plain, and an answer lists at most 10 problems, with a count of the rest.
+- **In production?** Yes. The full error goes to the service's log, as `str(error)` with `hide_input_in_errors` or as `error.json(include_input=False)`, so no input that may hold personal data reaches it; the caller gets the field and the problem. Module 5 (planned) sends the same answers from FastAPI, with a request body-size limit as well.
 
 ### 2.3 · Settings and secrets from the environment
 
@@ -70,8 +70,8 @@ explanation: >-
 - [Pydantic: validators](https://docs.pydantic.dev/latest/concepts/validators/)
 - [Pydantic: conversion table](https://docs.pydantic.dev/latest/concepts/conversion_table/), for what lax and strict mode accept
 - [Pydantic: settings management](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), for pydantic-settings and .env files
-- [OWASP: error handling cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html)
+- [Open Worldwide Application Security Project (OWASP): error handling cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html)
 - [The twelve-factor app: config](https://12factor.net/config)
-- [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course), lesson 3, which uses a Pydantic model and `ValidationError` for a language model's structured output
+- [LangChain and LangGraph, lesson 3: Structured output](https://github.com/IcodeNet/langchain-langgraph-course/blob/main/course/exercises/03/README.md), which uses a Pydantic model and `ValidationError` for a language model's structured output
 
 **Next:** Module 3 (planned) writes tests: pytest fixtures, fakes for other systems and property-based tests with Hypothesis, on the validation from this module.

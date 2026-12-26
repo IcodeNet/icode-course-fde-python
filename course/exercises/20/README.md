@@ -97,6 +97,8 @@ Read `test_main.py` first. Then, in `main.py`:
 2. Add `model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, frozen=True)` to the class.
 3. Implement `read_batch(payloads)`: validate each payload with `Report.model_validate`, keep the reports, and for each `ValidationError` add a `Rejected` with the payload's index and the sorted names of the fields that broke a rule (`"report"` when `loc` is empty). One bad payload never stops the rest.
 
+The step's `pyproject.toml` turns on mypy's strict mode with Pydantic's mypy plugin, which step 2.3 explains, so `mypy main.py` checks your code too.
+
 Press **Run tests**. When they pass, run it in a second terminal, from the `course` folder:
 
 ```sh

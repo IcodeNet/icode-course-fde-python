@@ -3,6 +3,10 @@
 Each test names the step whose lesson makes the claim. They run offline.
 """
 
+import os
+import subprocess
+import sys
+from pathlib import Path
 from typing import Literal
 
 import pytest
@@ -119,6 +123,18 @@ def test_hide_input_in_errors_takes_the_input_out_of_the_text():
     assert "input_value" not in text
 
 
+def test_hide_input_in_errors_leaves_the_input_in_the_errors_data_unless_asked():
+    class Report(BaseModel):
+        model_config = ConfigDict(hide_input_in_errors=True)
+        issue: str = Field(max_length=5)
+
+    error = first_error(Report, {"issue": "Ms A. Example"})
+    assert error.errors()[0]["input"] == "Ms A. Example"
+    assert "Ms A. Example" in error.json()
+    assert "input" not in error.errors(include_input=False)[0]
+    assert "Ms A. Example" not in error.json(include_input=False)
+
+
 # Step 2.3
 
 
@@ -130,8 +146,10 @@ class RotaSettings(BaseSettings):
 
 @pytest.fixture
 def clean_env(monkeypatch):
-    for name in ("ACME_ROTA_API_KEY", "ACME_MAX_BATCH"):
-        monkeypatch.delenv(name, raising=False)
+    """No ACME_ variables, in any capitals: pydantic-settings matches names whatever their case."""
+    for name in list(os.environ):
+        if name.upper().startswith("ACME_"):
+            monkeypatch.delenv(name)
     return monkeypatch
 
 
@@ -169,3 +187,34 @@ def test_secretstr_masks_the_value_everywhere_but_get_secret_value(clean_env):
     assert "SecretStr('**********')" in repr(settings)
     assert '"rota_api_key":"**********"' in settings.model_dump_json()
     assert settings.rota_api_key.get_secret_value() == "the-real-key"
+
+
+def test_with_the_pydantic_plugin_mypy_strict_passes_on_each_module_2_solution(tmp_path):
+    # Without the plugin, mypy reports call-arg for Settings(_env_file=...) in step 2.3.
+    exercises = Path(__file__).resolve().parents[1] / "course" / "exercises"
+    for step in ("20", "22", "24"):
+        solution = exercises / step / "solution"
+        result = subprocess.run(
+            [sys.executable, "-m", "mypy", "--cache-dir", str(tmp_path / "cache"), "main.py"],
+            cwd=solution,
+            capture_output=True,
+            text=True,
+            timeout=300,
+            check=False,
+        )
+        assert result.returncode == 0, f"step folder {step}: {result.stdout}{result.stderr}"
+        assert 'plugins = ["pydantic.mypy"]' in (solution / "pyproject.toml").read_text(encoding="utf-8")
+
+
+def test_without_the_plugin_mypy_does_not_know_env_file(tmp_path):
+    solution = Path(__file__).resolve().parents[1] / "course" / "exercises" / "24" / "solution"
+    (tmp_path / "main.py").write_text((solution / "main.py").read_text(encoding="utf-8"), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "-m", "mypy", "--strict", "--cache-dir", str(tmp_path / "cache"), "main.py"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert "[call-arg]" in result.stdout

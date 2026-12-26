@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { TOOLS, atLeast, parseVersion, useCourseVenv, venvBin } from "./python-env.mjs";
+import { LIBRARIES, TOOLS, atLeast, parseVersion, useCourseVenv, venvBin } from "./python-env.mjs";
 
 describe("python-env", () => {
   it("reads a version from Python's output", () => {
@@ -30,5 +30,10 @@ describe("python-env", () => {
   it("installs only tools that requirements.lock pins", () => {
     const lock = readFileSync(new URL("../../requirements.lock", import.meta.url), "utf8");
     for (const tool of TOOLS) expect(lock).toMatch(new RegExp(`^${tool}==\\d`, "m"));
+  });
+
+  it("checks only libraries that requirements.lock pins", () => {
+    const lock = readFileSync(new URL("../../requirements.lock", import.meta.url), "utf8");
+    for (const name of Object.keys(LIBRARIES)) expect(lock).toMatch(new RegExp(`^${name}==\\d`, "m"));
   });
 });

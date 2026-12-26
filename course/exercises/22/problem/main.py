@@ -5,6 +5,7 @@ Run it with `python main.py`.
 """
 
 import json
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
@@ -31,6 +32,12 @@ PROBLEMS = {
 }
 # The words for any other error type.
 FALLBACK = "is not valid"
+# A field name is repeated in an answer only when it is short and plain: a letter or "_", then up to 40 letters, digits
+# or "_". Any other name, such as a very long one or one with spaces, symbols or control characters, is UNKNOWN_FIELD.
+PLAIN_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,40}")
+UNKNOWN_FIELD = "unknown field"
+# An answer lists at most this many problems, and says how many more there are.
+MAX_ERRORS = 10
 
 # Tonight's requests from the tablet app, as the JSON text that arrives.
 TONIGHT = [
@@ -55,15 +62,20 @@ class Report(BaseModel):
 def safe_errors(error: ValidationError) -> list[dict[str, str]]:
     """Each problem as {"field": ..., "problem": ...}, in the order Pydantic found them.
 
-    The field is the error's location joined with "." ("report" when the location is empty). The problem is the
-    error type's words from PROBLEMS, with placeholders filled from the error's context, or FALLBACK. Nothing comes
-    from the input or from Pydantic's own message.
+    The field is the error's location joined with "." ("report" when the location is empty). When any part of the
+    location is a name that PLAIN_NAME does not match in full, the field is UNKNOWN_FIELD instead. The problem is the
+    error type's words from PROBLEMS, with placeholders filled from the error's context, or FALLBACK. Nothing else
+    comes from the input, and nothing from Pydantic's own message.
     """
     raise NotImplementedError("Not implemented: safe_errors")
 
 
 def answer(body: str | bytes) -> tuple[int, dict[str, object]]:
-    """The service's answer to one request body: (201, {"job": ...}) or (422, {"errors": safe_errors(...)})."""
+    """The service's answer to one request body: (201, {"job": ...}) or (422, {"errors": [...]}).
+
+    The errors are the first MAX_ERRORS of safe_errors(...). When there are more, the answer also has
+    "more_errors": the number left out.
+    """
     raise NotImplementedError("Not implemented: answer")
 
 

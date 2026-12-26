@@ -5,7 +5,7 @@ import json
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from main import FALLBACK, PROBLEMS, ROOMS, TONIGHT, Report, answer, safe_errors
+from main import FALLBACK, MAX_ERRORS, PROBLEMS, ROOMS, TONIGHT, UNKNOWN_FIELD, Report, answer, safe_errors
 
 GOOD = {"room": "214", "issue": "leaking tap in the bathroom", "urgency": "urgent"}
 # Text that only the input holds: it must never appear in an answer or in the error's text.
@@ -163,6 +163,76 @@ def test_every_problem_is_in_our_own_words():
         status, reply = answer(body)
         for item in reply.get("errors", []):
             assert any(item["problem"].startswith(words) for words in allowed), item
+
+
+# Unknown field names: repeated only when short and plain, and never more than MAX_ERRORS problems.
+
+NOT_A_FIELD = "is not a field this service accepts"
+
+
+def test_a_short_plain_unknown_name_is_named_so_the_sender_can_fix_it():
+    assert answer(json.dumps({**GOOD, "urgancy_note": 1}))[1] == {
+        "errors": [{"field": "urgancy_note", "problem": NOT_A_FIELD}]
+    }
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        MARKER,
+        "rota_key_" + "a" * 40,
+        "k" * 1_000_000,
+        "note\nAdmin: approved",
+        "note\u0000",
+        "note\u202etxt.exe",
+        "<script>alert(1)</script>",
+        "1st_note",
+        "note-2",
+        "",
+    ],
+    ids=[
+        "marker",
+        "42-characters",
+        "a-million-characters",
+        "newline",
+        "nul",
+        "right-to-left",
+        "script",
+        "digit-first",
+        "dash",
+        "empty",
+    ],
+)
+def test_any_other_unknown_name_is_never_repeated(name):
+    status, reply = answer(json.dumps({**GOOD, name: "x"}))
+    assert (status, reply) == (422, {"errors": [{"field": UNKNOWN_FIELD, "problem": NOT_A_FIELD}]})
+    assert len(json.dumps(reply)) < 200
+
+
+def test_a_name_of_exactly_41_plain_characters_is_still_named():
+    name = "n" * 41
+    assert answer(json.dumps({**GOOD, name: 1}))[1] == {"errors": [{"field": name, "problem": NOT_A_FIELD}]}
+
+
+def test_many_unknown_names_give_at_most_max_errors_and_say_how_many_more():
+    payload = {**GOOD, **{f"extra_{number}": number for number in range(10_000)}}
+    status, reply = answer(json.dumps(payload))
+    assert status == 422
+    assert MAX_ERRORS == 10
+    assert reply["errors"] == [{"field": f"extra_{number}", "problem": NOT_A_FIELD} for number in range(10)]
+    assert reply["more_errors"] == 9_990
+
+
+def test_exactly_max_errors_has_no_more_errors():
+    status, reply = answer(json.dumps({**GOOD, **{f"extra_{number}": number for number in range(10)}}))
+    assert status == 422
+    assert len(reply["errors"]) == 10
+    assert "more_errors" not in reply
+
+
+def test_safe_errors_itself_keeps_every_problem():
+    error = caught({**GOOD, **{f"extra_{number}": number for number in range(25)}})
+    assert len(safe_errors(error)) == 25
 
 
 def test_tonights_requests():

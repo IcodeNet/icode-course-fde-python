@@ -10,9 +10,9 @@ room
     For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
 ```
 
-That text is useful in our own terminal, and wrong in the answer that the tablet app shows to a member of staff. It repeats whatever was sent, which can include a guest's name typed into the wrong box, and it tells anyone probing the service which library and version run behind it. An answer should say which field is wrong and what the rule is, in plain words, and nothing more.
+That text is useful in our own terminal, and wrong in the answer that the tablet app shows to a member of staff. It repeats whatever was sent, which can include a guest's name typed into the wrong box, and it tells anyone probing the service which library and version run behind it. Even the names of the fields can be a trap: a sender who invents a field called `<script>…`, or a million characters long, or ten thousand fields at once, gets all of it back from code that repeats every name. An answer should say which field is wrong and what the rule is, in plain words, at a size we choose, and nothing more.
 
-A **custom validator** is a check that you write as a method of the model, for a rule that field rules cannot express, such as "the room is on the hotel's list". A **safe error message** names the field and the problem in your own words, and never repeats the input or shows the program's internals.
+A **custom validator** is a check that you write as a method of the model, for a rule that field rules cannot express, such as "the room is on the hotel's list". A **safe error message** names the field and the problem in your own words, never repeats the input or shows the program's internals, and stays small whatever was sent: an unknown field's name is repeated only when it is short and plain, and an answer lists at most 10 problems.
 
 ## Theory
 
@@ -22,7 +22,7 @@ A **custom validator** is a check that you write as a method of the model, for a
 
 **Which error to raise.** A `ValueError` raised in a validator becomes an error of type `value_error`, and Pydantic puts `Value error, ` in front of its message. `PydanticCustomError("unknown_room", "this room is not on the hotel's room list")`, from `pydantic_core`, sets the type itself. A type of your own lets the code that builds the answer recognise the problem by its type, `unknown_room`, rather than by matching the words of a message.
 
-**Hide the input from the error itself.** `hide_input_in_errors=True` in `model_config` takes `input_value` and `input_type` out of `str(error)`. The full error still belongs in the service's own log, for whoever fixes the problem, and that log is where a guest's name typed into a report must not end up either. The [Pydantic configuration reference](https://docs.pydantic.dev/latest/api/config/) lists the setting.
+**Hide the input from the error's text.** `hide_input_in_errors=True` in `model_config` takes `input_value` and `input_type` out of `str(error)`, the text that a log line or a traceback shows. It does not change the error's data: `error.errors()` and `error.json()` still hold each value under `input`, unless the code asks for them with `include_input=False`. The full error belongs in the service's own log, for whoever fixes the problem, and that log is where a guest's name typed into a report must not end up either: log `str(error)`, or `error.json(include_input=False)`, never the plain `error.errors()`. The course's repository tests check all three against the installed Pydantic. The [Pydantic configuration reference](https://docs.pydantic.dev/latest/api/config/) lists the setting.
 
 **Build the answer from the error's parts, not its text.** `error.errors(include_input=False, include_url=False)` returns each problem as a dictionary without the input and without the link. Of what is left, the answer uses three parts:
 
@@ -30,9 +30,13 @@ A **custom validator** is a check that you write as a method of the model, for a
 - `type`, which picks our own words from a table, `PROBLEMS` in `main.py`, with `FALLBACK` for any type the table does not list;
 - `ctx`, the context: the numbers and values from our model's own rules, such as `min_length`, which fill the placeholders in those words.
 
-Pydantic's own `msg` is not used: our table decides what the answer says. The one thing taken from the request is the name of a field that the model does not accept, because the sender needs it to fix a misspelling; its value is never repeated.
+Pydantic's own `msg` is not used: our table decides what the answer says.
 
-**The status code.** The answer goes back with an HTTP status code, the number that tells the caller what happened. `201 Created` means the job was made. `422 Unprocessable Content` means the request was well formed as HTTP, and the data in it broke the rules ([RFC 9110, section 15.5.21](https://www.rfc-editor.org/rfc/rfc9110#name-422-unprocessable-content)). The [OWASP error handling cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html) explains why answers to callers stay short and details stay in the logs. Module 5 (planned) sends these answers from a real FastAPI service.
+**Names from the request, with limits.** The one thing taken from the request is the name of a field that the model does not accept, because the sender needs it to fix a misspelling such as `urgancy`; its value is never repeated. A name is repeated only when it is short and plain, which `PLAIN_NAME` in `main.py` checks: a letter or `_`, then at most 40 letters, digits or `_`, so 41 characters at most. Any other name, such as one with spaces, a newline, an invisible control character (a NUL, or the right-to-left override that makes `txt.exe` look like something else), `<` and `>`, or a million characters, becomes `"unknown field"`. A short plain name can still be something the sender would rather not see again, so the limit keeps the answer small and harmless to show, and nothing more: anything private belongs in a field's value, which is never repeated.
+
+**A cap on the list.** Pydantic reports every problem, so ten thousand unknown fields give ten thousand errors. The answer lists the first 10 (`MAX_ERRORS`) and adds `"more_errors"` with the number left out, so a sender can tell that the list is not complete. Module 5 (planned) also limits the size of a request body before Pydantic reads it.
+
+**The status code.** The answer goes back with an HTTP status code, the number that tells the caller what happened. `201 Created` means the job was made. `422 Unprocessable Content` means the request was well formed as HTTP, and the data in it broke the rules ([RFC 9110, section 15.5.21](https://www.rfc-editor.org/rfc/rfc9110#name-422-unprocessable-content)). The error handling cheat sheet from OWASP, the Open Worldwide Application Security Project (a charity that publishes guidance on web security), explains why answers to callers stay short and details stay in the logs: [OWASP error handling cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html). Module 5 (planned) sends these answers from a real FastAPI service.
 
 ## Check questions
 
@@ -88,6 +92,20 @@ explanation: >-
   never a stack trace.
 ```
 
+```question
+id: unknown-field-names
+prompt: 'A request has a field called "note<script>" that the model does not accept. What does the answer say about it?'
+options:
+  - 'It names the field "note<script>", so the sender can fix it'
+  - It says "unknown field", because the name is not short and plain, and an answer never repeats such a name
+  - It leaves the field out of the answer
+answer: It says "unknown field", because the name is not short and plain, and an answer never repeats such a name
+explanation: >-
+  A short plain name such as urgancy is repeated, so a misspelling is easy to fix. Any other name, with symbols,
+  spaces, control characters or great length, could make the answer large or harmful to show, so it becomes
+  "unknown field". The problem is still reported.
+```
+
 ## Hands-on
 
 Read `test_main.py` first. Then, in `main.py`:
@@ -95,8 +113,8 @@ Read `test_main.py` first. Then, in `main.py`:
 1. Add a `mode="before"` field validator for `urgency` that strips and lower-cases text, and returns any other value unchanged.
 2. Add a field validator for `room` that raises `PydanticCustomError("unknown_room", "this room is not on the hotel's room list")` when the room is not in `ROOMS`.
 3. Add `hide_input_in_errors=True` to `model_config`.
-4. Implement `safe_errors(error)`: one `{"field": ..., "problem": ...}` per problem, from `loc`, `type` and `ctx` as the Theory describes.
-5. Implement `answer(body)`: `Report.model_validate_json(body)` reads the JSON text and validates it in one go, and gives a `json_invalid` error when the text is not JSON. Return `(201, {"job": report.model_dump()})` or `(422, {"errors": safe_errors(error)})`.
+4. Implement `safe_errors(error)`: one `{"field": ..., "problem": ...}` per problem, from `loc`, `type` and `ctx` as the Theory describes, with `UNKNOWN_FIELD` for a name that `PLAIN_NAME.fullmatch` refuses.
+5. Implement `answer(body)`: `Report.model_validate_json(body)` reads the JSON text and validates it in one go, and gives a `json_invalid` error when the text is not JSON. Return `(201, {"job": report.model_dump()})`, or `(422, {"errors": ...})` with the first `MAX_ERRORS` problems, and `"more_errors"` when there are more.
 
 Press **Run tests**. When they pass, run it in a second terminal, from the `course` folder:
 
@@ -106,7 +124,7 @@ cd .workshop/tracks/python/playgrounds/22  # this step's folder: 22 is step 2.2
 python main.py
 ```
 
-It prints one job and three answers with problems. The third request carries a guest's name in a field the service does not accept: the answer names the field, `guest_name`, and not the name.
+It prints one job and three answers with problems. The third request carries a guest's name in a field the service does not accept: the answer names the field, `guest_name`, and not the name. **Experiment:** add a request with a field called `"<b>note</b>"` to `TONIGHT` and run it again: the answer says `unknown field`.
 
 ## Recap and next
 

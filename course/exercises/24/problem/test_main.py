@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
 from main import Settings, SettingsError, load_settings, startup_line
 
@@ -41,6 +41,14 @@ def test_the_key_is_a_secret_with_no_default():
     field = Settings.model_fields["rota_api_key"]
     assert field.annotation is SecretStr
     assert field.is_required(), "rota_api_key must have no default: the key comes from the environment"
+
+
+def test_the_settings_error_text_hides_each_value(monkeypatch):
+    monkeypatch.setenv("ACME_MAX_BATCH", "value-marker-5e2b")
+    monkeypatch.setenv("ACME_ROTA_API_KEY", KEY)
+    with pytest.raises(ValidationError) as error:
+        Settings(_env_file=None)
+    assert "value-marker-5e2b" not in str(error.value), "add hide_input_in_errors=True to model_config"
 
 
 def test_settings_come_from_variables_that_start_with_acme():
@@ -102,9 +110,7 @@ def test_the_example_file_as_copied_still_needs_a_key(tmp_path):
     shutil.copy(HERE / ".env.example", tmp_path / ".env")
     with pytest.raises(SettingsError) as error:
         load_settings(env_file=tmp_path / ".env")
-    assert (
-        str(error.value) == "The service cannot start:\n- ACME_ROTA_API_KEY is not valid: check it against .env.example"
-    )
+    assert str(error.value) == "The service cannot start:\n- ACME_ROTA_API_KEY is empty: put your key in .env"
 
 
 # Failing at start-up, clearly.

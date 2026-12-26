@@ -20,7 +20,7 @@ A **setting** is a value that changes between the places the code runs, such as 
 
 - A variable in the environment wins over the same name in the file. A server sets its real values in the environment; the file is for a developer's own computer.
 - A file that does not exist is not an error: there is simply nothing in it to read.
-- A `.env` file often holds other tools' settings too. A settings model refuses names it does not know, by default, so `OTHER_TOOL_TOKEN=abc` in the file stops the service from starting. `extra="ignore"` in `model_config` lets it ignore them.
+- A `.env` file often holds other tools' settings too. A settings model refuses names it does not know, by default, so `OTHER_TOOL_TOKEN=abc` in the file stops the service from starting. `extra="ignore"` in `model_config` lets it ignore them. The cost: a misspelt optional setting, such as `ACME_MAX_BACTH=50`, is ignored too, without a word, and the default of 200 stays. Copy names from `.env.example` rather than typing them.
 
 The course's repository tests check each of these three rules against the installed pydantic-settings.
 
@@ -28,9 +28,11 @@ The course's repository tests check each of these three rules against the instal
 
 **A secret that never prints.** A field of type `SecretStr` holds the key and hides it: `str()` gives `**********`, the settings' `repr` shows `SecretStr('**********')`, and `model_dump_json()` writes `"**********"`. The real value comes out only when the code asks for it by name, with `settings.rota_api_key.get_secret_value()`, at the one place that sends it to the rota system. A start-up line, a log entry or an error report that includes the settings cannot leak the key by accident. The [Pydantic types reference](https://docs.pydantic.dev/latest/api/types/) describes `SecretStr`.
 
-**No default for a secret.** `rota_api_key: SecretStr = Field(min_length=1)` has no default, so the service cannot start without a key, and the key cannot be empty: `ACME_ROTA_API_KEY=` with nothing after it, as in `.env.example`, is refused too. A default key in the code is the same leak as the colleague's line.
+**No default for a secret.** `rota_api_key: SecretStr = Field(min_length=1)` has no default, so the service cannot start without a key, and the key cannot be empty: `ACME_ROTA_API_KEY=` with nothing after it, as in `.env.example`, is refused too, with its own line: `ACME_ROTA_API_KEY is empty: put your key in .env`. A default key in the code is the same leak as the colleague's line.
 
-**Fail at start-up, clearly.** `load_settings` turns a `ValidationError` into a `SettingsError` with one line per problem, which names the environment variable, says what to do, and never shows the value. `main` ends the program with `raise SystemExit(message)`: Python prints the message on the error stream and the program stops with exit status 1, which tells whatever started it that something went wrong. `from None` leaves out the `ValidationError` that caused it, so the person starting the service reads two lines, not a page of traceback (the list of calls that Python prints when an error is not handled).
+**Fail at start-up, clearly.** `load_settings` turns a `ValidationError` into a `SettingsError` with one line per problem, which names the environment variable, says what to do, and never shows the value. `main` ends the program with `raise SystemExit(message)`: Python prints the message on the error stream and the program stops with exit status 1, which tells whatever started it that something went wrong. `from None` leaves out the `ValidationError` that caused it, so the person starting the service reads two lines, not a page of traceback (the list of calls that Python prints when an error is not handled). `hide_input_in_errors=True` in the settings' `model_config` keeps every value out of the `ValidationError`'s own text too, in case it is logged before `load_settings` handles it.
+
+**mypy and Pydantic.** Pydantic ships a mypy plugin that understands models and settings: without it, mypy in strict mode does not know the `_env_file` argument of `Settings` and reports `call-arg`. This step's `pyproject.toml` turns the plugin on, with `plugins = ["pydantic.mypy"]` under `[tool.mypy]`, so `mypy main.py` in the step's folder checks the code as step 1.3 does. The course's repository tests run it on this module's solutions.
 
 ## Check questions
 
@@ -90,7 +92,7 @@ explanation: >-
 Read `test_main.py` first. Then, in `main.py`:
 
 1. Delete `ROTA_API_KEY`, and make `rota_api_key` a `SecretStr` with no default: `rota_api_key: SecretStr = Field(min_length=1)`.
-2. Add `extra="ignore"` to `model_config`.
+2. Add `extra="ignore"` and `hide_input_in_errors=True` to `model_config`.
 3. Implement `load_settings(env_file)`: create `Settings(_env_file=env_file)`, and turn a `ValidationError` into a `SettingsError` with the message in the docstring. `env_name(field)` gives each variable's name.
 
 Press **Run tests**. Then, in a second terminal, from the `course` folder:
@@ -103,7 +105,7 @@ cat .env.example                             # Windows: type .env.example
 cp .env.example .env                         # Windows: copy .env.example .env
 ```
 
-Open `.env` in an editor, put any made-up value after `ACME_ROTA_API_KEY=`, save it and run `python main.py` again: the service starts and prints its settings, with the key as `**********`. **Experiment:** run `ACME_MAX_BATCH=5000 python main.py` (in PowerShell, set `$env:ACME_MAX_BATCH = "5000"` first) and read the message; then remove the variable again.
+Open `.env` in an editor, put any made-up value after `ACME_ROTA_API_KEY=`, save it and run `python main.py` again: the service starts and prints its settings, with the key as `**********`. **Experiment:** run `ACME_MAX_BATCH=5000 python main.py` and read the message; that form sets the variable for one command only. In PowerShell, run `$env:ACME_MAX_BATCH = "5000"`, then `python main.py`, and afterwards remove the variable with `Remove-Item Env:ACME_MAX_BATCH`. Then run `mypy main.py`: with the plugin, it finds nothing.
 
 ## Recap and next
 

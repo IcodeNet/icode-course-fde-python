@@ -44,6 +44,8 @@ def load_settings(env_file: str | Path | None = ".env") -> Settings:
         - ACME_ROTA_API_KEY is missing: set it in the environment or in .env (.env.example lists every setting)
         - ACME_MAX_BATCH is not valid: check it against .env.example
 
+    An empty key, as in a copy of .env.example, has its own line: "- ACME_ROTA_API_KEY is empty: put your key in .env".
+
     one line per problem, in the order Pydantic found them, and never the value itself.
     """
     raise NotImplementedError("Not implemented: load_settings")

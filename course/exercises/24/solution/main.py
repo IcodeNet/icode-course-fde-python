@@ -13,7 +13,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """What the service needs to start. Each field is read from an environment variable named ACME_<FIELD>."""
 
-    model_config = SettingsConfigDict(env_prefix="ACME_", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="ACME_", env_file_encoding="utf-8", extra="ignore", hide_input_in_errors=True
+    )
 
     # The staff rota system that says who is on shift (Module 4 calls it).
     rota_url: HttpUrl = HttpUrl("http://127.0.0.1:8001")
@@ -41,6 +43,8 @@ def load_settings(env_file: str | Path | None = ".env") -> Settings:
         - ACME_ROTA_API_KEY is missing: set it in the environment or in .env (.env.example lists every setting)
         - ACME_MAX_BATCH is not valid: check it against .env.example
 
+    An empty key, as in a copy of .env.example, has its own line: "- ACME_ROTA_API_KEY is empty: put your key in .env".
+
     one line per problem, in the order Pydantic found them, and never the value itself.
     """
     try:
@@ -53,6 +57,8 @@ def load_settings(env_file: str | Path | None = ".env") -> Settings:
                 lines.append(
                     f"- {name} is missing: set it in the environment or in .env (.env.example lists every setting)"
                 )
+            elif detail["type"] == "too_short" and name == env_name("rota_api_key"):
+                lines.append(f"- {name} is empty: put your key in .env")
             else:
                 lines.append(f"- {name} is not valid: check it against .env.example")
         raise SettingsError("\n".join(lines)) from None

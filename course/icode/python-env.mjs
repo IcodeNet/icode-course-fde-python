@@ -3,7 +3,7 @@
 // Windows) goes first on PATH for every course command (run.mjs, acceptance.mjs).
 //
 //   node icode/python-env.mjs setup    create .venv and install the pinned packages (the track's `setup` script)
-//   node icode/python-env.mjs doctor   check Python, the packages and the uv, ruff and mypy commands (the track's `doctor` script)
+//   node icode/python-env.mjs doctor   check Python, the packages (Pydantic among them) and the uv, ruff and mypy commands (the track's `doctor` script)
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
@@ -13,6 +13,8 @@ export const MIN_PYTHON = [3, 12];
 // The command-line tools that Module 1 uses. requirements.lock pins them, and setup installs them into course/.venv,
 // so the learner installs nothing else by hand.
 export const TOOLS = ["uv", "ruff", "mypy"];
+// The libraries that Module 2 imports, by package name and by the name Python imports them as. The doctor imports each.
+export const LIBRARIES = { pydantic: "pydantic", "pydantic-settings": "pydantic_settings" };
 const PYTHON_DOWNLOAD = "https://www.python.org/downloads/";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -85,8 +87,8 @@ function setup() {
 }
 
 const IMPORT_CHECK = [
-  "import importlib.metadata as m, pytest, mypy",
-  "print(' '.join(f'{n}={m.version(n)}' for n in ('pytest', 'uv', 'ruff', 'mypy')))",
+  `import importlib.metadata as m, pytest, mypy, ${Object.values(LIBRARIES).join(", ")}`,
+  `print(' '.join(f'{n}={m.version(n)}' for n in ${JSON.stringify(["pytest", ...TOOLS, ...Object.keys(LIBRARIES)]).replaceAll('"', "'")}))`,
 ].join("; ");
 
 function doctor() {
