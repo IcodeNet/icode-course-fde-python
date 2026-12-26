@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A rate limit of our own, tested with a fake clock",
+  "description": "Write a rate limit that lets at most 5 calls a second start, evenly spaced, test it with a fake clock that never waits, and send every call of the week view through it before the semaphore.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement RateLimit.wait, then week_of_engineers with the limit before the semaphore, then run the tests."
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Timeouts: the four limits on every call",
+  "description": "Set httpx's four timeouts on the rota client on purpose: connect, read, write and pool. Choose the read timeout from measured answers, and say after each timeout whether the request may be sent again.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement read_timeout_from, rota_timeout and after_timeout, then run the tests."
+}

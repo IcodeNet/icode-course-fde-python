@@ -6,7 +6,7 @@ AI engineers spend most of their time on ordinary software: reading a customer's
 
 **Who it is for:** people who know basic Python (variables, functions, lists, dictionaries, loops and `if`) and can use a terminal and git at a basic level. No AI knowledge is needed.
 
-**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/), [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), [httpx](https://www.python-httpx.org/), [Hypothesis](https://hypothesis.readthedocs.io/) and [pytest-cov](https://pytest-cov.readthedocs.io/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
+**Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/), [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), [httpx](https://www.python-httpx.org/), [Hypothesis](https://hypothesis.readthedocs.io/), [pytest-cov](https://pytest-cov.readthedocs.io/) and [tenacity](https://tenacity.readthedocs.io/en/latest/)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
 
 Every lesson connects a concept, the theory with links to official sources, check questions with explained answers, and a coding task with tests, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop), the course engine. The reviewed plan of the whole course is [`docs/course-plan.md`](docs/course-plan.md).
 
@@ -30,7 +30,12 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 3.3 | Property-based tests with Hypothesis | Properties, strategies, shrinking, Unicode categories | Properties that find an issue no one can see, and the rule that refuses it | Written |
 | 3.4 | What coverage proves, and what it does not | pytest-cov, line and branch coverage, a function that is 100% covered and wrong | Who is on shift across midnight, with tests at every edge | Written |
 | 3.5 | Recap | What Module 3 solved | | Written |
-| – | Module 4 · Talking to other systems | httpx timeouts, async, rate limits, retries, idempotency | | Planned |
+| 4.1 | Timeouts: the four limits on every call | httpx's connect, read, write and pool timeouts, a read timeout from measured answers, idempotent methods | A rota client whose every timeout says which limit ran out and whether the request may be sent again | Written |
+| 4.2 | A week at once: async calls and a cap on how many are in flight | `httpx.AsyncClient`, `asyncio.TaskGroup`, `asyncio.Semaphore`, `except*` | The duty manager's week view: seven days at once, never more than four calls in flight | Written |
+| 4.3 | A rate limit of our own, tested with a fake clock | Evenly spaced starts, claiming before `await`, `time.monotonic`, injected clocks | At most 5 calls a second to the rota system, proved in a millisecond with a fake clock | Written |
+| 4.4 | Retries with tenacity: back-off, jitter, Retry-After and a deadline | Which failures to retry, exponential back-off with full jitter, `Retry-After`, one deadline | A rota call that survives failures that pass, and gives up with the real reason | Written |
+| 4.5 | Safe to repeat: a POST retried with an idempotency key | Idempotency keys, 409 Conflict, 422 Unprocessable Content, requests that never left | A call-out that a lost answer never turns into a second engineer | Written |
+| 4.6 | Recap | What Module 4 solved | | Written |
 | – | Module 5 · Serving it | FastAPI, an API-key check, safe errors, in-memory tests, structlog | | Planned |
 | – | Module 6 · Capstone (advanced) | The acme-hotels maintenance log, a service for a customer | | Planned |
 
@@ -97,7 +102,7 @@ From `course/`:
 | Command | What it does |
 |---|---|
 | `npm run help` | A set-up tutorial in the terminal: shows what is done, explains each step and gives the next command. It changes nothing |
-| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis and pytest-cov |
+| `npm run setup` | Installs the engine and the Python environment, with pytest, uv, ruff, mypy, Pydantic, pydantic-settings, httpx, Hypothesis, pytest-cov and tenacity |
 | `npm run doctor` | Checks the engine, Node.js, Python, the packages and the uv, ruff and mypy commands |
 | `npm start` | Starts the workshop |
 | `npm run validate` | Checks the course structure and the check questions |
@@ -109,7 +114,7 @@ From the repository root, with the course's environment active:
 
 | Command | What it does |
 |---|---|
-| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic, pydantic-settings, httpx, Hypothesis and coverage behave as the lessons say |
+| `python -m pytest` | The repository's own tests: the pins agree, every step has the same tests in its starter and solution, and ruff, mypy, uv, Pydantic, pydantic-settings, httpx, Hypothesis, coverage and tenacity behave as the lessons say |
 | `ruff check .` and `ruff format --check .` | Lint and layout checks of every starter and solution. Step 1.2's starter breaks the rules on purpose, so it is excluded |
 
 ## Continuous integration
