@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Custom validators and safe error messages",
+  "description": "Check each room against the hotel's list and read urgencies in any capitals, with custom validators, then answer every request with the field and the problem in plain words: never a value or a stack trace, an unknown field's name only when it is short and plain, and at most 10 problems.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Add the two validators and hide_input_in_errors to Report, implement safe_errors and answer (plain names only, at most MAX_ERRORS problems), then run the tests."
+}

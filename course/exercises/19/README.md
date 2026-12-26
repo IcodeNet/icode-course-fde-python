@@ -71,4 +71,4 @@ explanation: >-
 - [mypy: using mypy with an existing code base](https://mypy.readthedocs.io/en/stable/existing_code.html)
 - [Homer AI: the toolbox notebook on uv, Ruff and other tools](https://github.com/IcodeNet/homer-ai/blob/main/notebooks/A_toolbox/A_06_other_tools.ipynb), for using uv with notebooks
 
-**Next:** Module 2 (planned) turns to the data that arrives from outside: the reports themselves, checked with Pydantic.
+**Next:** Module 2 turns to the data that arrives from outside: the reports themselves, checked with Pydantic.

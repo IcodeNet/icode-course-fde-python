@@ -37,8 +37,12 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `12` | 1.2 | Lint and format with ruff |
 | `14` | 1.3 | Type hints, checked by mypy |
 | `19` | 1.4 | Recap: what we learned (Module 1) |
+| `20` | 2.1 | Pydantic models and field rules |
+| `22` | 2.2 | Custom validators and safe error messages |
+| `24` | 2.3 | Settings and secrets from the environment |
+| `29` | 2.4 | Recap: what we learned (Module 2) |
 
-The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`) leave room for a step added later in the right place. Modules 2 to 6 take the blocks `20`–`29` to `60`–`69`.
+The free IDs between them (`03`–`08`, `11`, `13`, `15`–`18`, `21`, `23`, `25`–`28`) leave room for a step added later in the right place. Modules 3 to 6 take the blocks `30`–`39` to `60`–`69`.
 
 ## Plan the course
 
@@ -109,7 +113,7 @@ node ../scripts/check-links.mjs --files exercises/NN/README.md   # links in one 
 From the repository root, with the course's environment:
 
 ```sh
-course/.venv/bin/python -m pytest       # the repository's own tests: pins, step shape, tool behaviour
+course/.venv/bin/python -m pytest       # the repository's own tests: pins, step shape, tool and library behaviour
 course/.venv/bin/ruff check .           # lint every starter and solution (step 1.2's starter is excluded on purpose)
 course/.venv/bin/ruff format --check .
 ```

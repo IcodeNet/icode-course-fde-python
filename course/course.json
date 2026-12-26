@@ -9,7 +9,7 @@
       "title": "Python",
       "language": "Python",
       "runtime": "python",
-      "description": "Python 3.12 or later with pytest, uv, ruff and mypy, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
+      "description": "Python 3.12 or later with pytest, uv, ruff, mypy, Pydantic and pydantic-settings, installed by npm run setup. Every lesson runs offline, on synthetic hotel data, at no cost.",
       "setup": "setup:python",
       "doctor": "doctor:python",
       "requires": {
@@ -77,6 +77,40 @@
           "title": "Recap: what we learned",
           "steps": [
             "19"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-02-data-you-can-trust",
+      "title": "Module 2 · Data you can trust",
+      "exercises": [
+        {
+          "id": "pydantic-models",
+          "title": "Pydantic models and field rules",
+          "steps": [
+            "20"
+          ]
+        },
+        {
+          "id": "validators-safe-errors",
+          "title": "Custom validators and safe error messages",
+          "steps": [
+            "22"
+          ]
+        },
+        {
+          "id": "settings-secrets",
+          "title": "Settings and secrets from the environment",
+          "steps": [
+            "24"
+          ]
+        },
+        {
+          "id": "module-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "29"
           ]
         }
       ]
