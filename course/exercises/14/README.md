@@ -81,7 +81,7 @@ Read `test_main.py` first. Then, in a second terminal from the `course` folder:
 
 ```sh
 source .venv/bin/activate                     # Windows: .venv\Scripts\activate
-cd .workshop/tracks/python/playgrounds/14
+cd .workshop/tracks/python/playgrounds/14   # this step's folder: 14 is step 1.3
 mypy main.py                                  # one error: the misspelt urgency
 ```
 

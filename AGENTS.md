@@ -1,7 +1,6 @@
 # AGENTS.md: repository rules for AI coding agents
 
 ## Mission
-<!-- Replace with the course's mission: its subject, who it is for, and what a learner builds. -->
 Build **Production Python for AI engineers** as an Icode Workshop course in `course/`, for people who know basic Python and want to write it the way production AI teams do. It is course 1 of the forward deployed AI engineer track. A learner makes an installable project with uv, checks it with ruff and mypy, validates data with Pydantic, writes tests with fakes and Hypothesis, calls other systems with timeouts, limits and retries, serves a FastAPI service, and ends with the acme-hotels maintenance log, a service for a synthetic hotel group. Every step connects a concept, check questions, working code and automated tests, and every claim in a lesson is backed by a source or a test. The reviewed plan is [`docs/course-plan.md`](docs/course-plan.md).
 
 ## Source of truth

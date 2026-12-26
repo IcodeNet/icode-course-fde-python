@@ -125,7 +125,7 @@ Press **Run tests**. Red at the start is normal. The last test, `test_this_compu
 
 ```sh
 source .venv/bin/activate
-cd .workshop/tracks/python/playgrounds/01
+cd .workshop/tracks/python/playgrounds/01   # this step's folder: 01 is step 0.1
 python main.py
 ```
 

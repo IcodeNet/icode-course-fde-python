@@ -77,13 +77,13 @@ explanation: >-
 
 ## Hands-on
 
-`uv add` needs the internet once, to download the packages. The tests never run it: they read the files that it writes, and run `uv lock --check --offline`, which answers from the lock file alone.
+`uv add` needs the internet once, to download the packages. If your computer has no Python 3.12, `--python 3.12` also makes uv download one, which is tens of megabytes. The tests never run it: they read the files that it writes, and run `uv lock --check --offline`, which answers from the lock file alone.
 
 **1. Make the project.** Leave the terminal that runs `npm start` open. In a second terminal, from the `course` folder:
 
 ```sh
 source .venv/bin/activate                     # Windows: .venv\Scripts\activate
-cd .workshop/tracks/python/playgrounds/10
+cd .workshop/tracks/python/playgrounds/10   # this step's folder: 10 is step 1.1
 uv init --package --no-workspace --name acme-maintenance --python 3.12 --vcs none
 uv add httpx
 uv add --dev pytest ruff mypy
@@ -95,6 +95,8 @@ uv add --dev pytest ruff mypy
 uv run acme-maintenance          # runs the command that --package added
 uv lock --check                  # "Resolved ... packages": the lock is current
 ```
+
+If `uv run` warns that `VIRTUAL_ENV` "does not match the project environment path `.venv` and will be ignored", that is expected: the course's own environment is active, and uv uses this project's `.venv` instead, which is what you want here.
 
 **2. Write the check.** Read `test_main.py`, then implement in `main.py`:
 

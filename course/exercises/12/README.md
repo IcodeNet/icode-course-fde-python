@@ -7,7 +7,7 @@ Step 1.1 makes the code a project that installs the same way everywhere. It says
 A colleague has written the night handover list for the Acme Riverside Hotel: the open jobs, most urgent first, for the night engineer. It runs, and it looks fine. It has two real bugs:
 
 - `add_job(job, jobs=[])` gives every call that leaves out `jobs` **the same list**. Python builds a default value once, when it defines the function, not on each call. So the second "new" list already holds the first night's jobs.
-- `handover` wraps its work in `try: ... except: return jobs`. A misspelt urgency, such as `"urgnet"`, raises a `KeyError`, the bare `except` swallows it, and the engineer gets every job, done ones included, in no order at all. Nobody is told.
+- `handover` wraps its work in `try: ... except: return jobs`. A misspelt urgency, such as `"urgnet"`, raises a `KeyError`, the bare `except` swallows it, and the engineer gets every job, done ones included, in the order they were added rather than by urgency. Nobody is told.
 
 A linter finds both without running the code. **Lint** means an automatic check of the code for known mistakes and untidy patterns. [ruff](https://docs.astral.sh/ruff/) does it in this course, and it also formats code.
 
@@ -95,7 +95,7 @@ Read `test_main.py` first. Then, in a second terminal from the `course` folder:
 
 ```sh
 source .venv/bin/activate                     # Windows: .venv\Scripts\activate
-cd .workshop/tracks/python/playgrounds/12
+cd .workshop/tracks/python/playgrounds/12   # this step's folder: 12 is step 1.2
 ruff check .                                  # what the starter's rules find
 ```
 

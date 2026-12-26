@@ -87,7 +87,7 @@ Press **Run tests**. When they pass, run it in a second terminal, from the `cour
 
 ```sh
 source .venv/bin/activate
-cd .workshop/tracks/python/playgrounds/02
+cd .workshop/tracks/python/playgrounds/02   # this step's folder: 02 is step 0.2
 python main.py
 ```
 

@@ -116,7 +116,7 @@ course/.venv/bin/ruff format --check .
 
 ## Publish checklist
 
-- [ ] The README checklist ("What to change") is done: title, repository URL, licence, Codespaces badge, mission.
+- [ ] The README has the course's own title, repository URL, licence, Codespaces badge and mission.
 - [ ] No example step remains, and no lesson says "Example step".
 - [ ] CI is green on `main`: `verify`, `course` and link health.
 - [ ] Every paid step declares `cost` and documents shutdown and verification.
