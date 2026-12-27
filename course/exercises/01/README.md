@@ -4,7 +4,7 @@
 
 An AI engineer spends most of the day on ordinary software: reading a customer's data, checking it, calling other systems, handling failures, testing, and serving an API that other programs call. Many people come to AI from notebooks and short scripts. They can make a model answer once, but their code breaks on the first bad input, the first slow service or the second user. This course teaches that ordinary software as engineering in its own right, in Python, before any AI is added.
 
-**The goal.** By the end of this course, you write Python the way production AI teams do: a project anyone can install the same way, typed and checked code, validated data, tests that fail when the behaviour breaks, calls to other systems with timeouts, limits and retries, and a small API service that a customer's team can run and take over. The last module puts all of it into one service for a synthetic hotel group.
+**The goal.** By the end of this course, you write Python the way production AI teams do: a project anyone can install the same way, typed and checked code, validated data, tests that fail when the behaviour breaks, calls to other systems with timeouts, limits and retries, and a small API service that a customer's team can run and take over. The last module puts all of it into one service for a synthetic hotel group: the acme-hotels maintenance log, the first version of [hotels portfolio project 5, icode-hotel-ops-log](https://github.com/IcodeNet/icode-hotel-ops-log). Why: hotel staff report broken things on paper and in chat, and jobs get lost; at the end you can show an employer or a customer a tested service, with a handover note, that their team can run.
 
 **Who it is for.** You know basic Python: variables, functions, lists, dictionaries, loops and `if`. You can use a terminal and git at a basic level. You need no AI knowledge.
 
@@ -50,13 +50,13 @@ How they differ:
 | Course | What it adds | Status |
 |---|---|---|
 | **1. Production Python for AI engineers (this course)** | The engineering under every AI system: projects, checks, validation, tests, calls to other systems and a service | Complete: Modules 0 to 6 written |
-| 2. Calling frontier models in production | Calling large hosted models safely, reusing this course's validation, fakes, retries and service | Planned |
-| 3. MCP servers and agent skills for customer systems | Giving agents safe access to a customer's systems | Planned |
-| 4. Retrieval in the enterprise | Finding the right passage in a customer's own documents | Planned |
-| 5. Eval gates and production monitoring | Measuring an AI system before release, and watching it after | Planned |
-| 6. Data pipelines for AI | Moving and preparing a customer's data for AI | Planned |
-| 7. Ship it in the customer's environment | Containers and deployment where the customer runs things | Planned |
-| 8. The field engagement capstone | A whole engagement, from first meeting to handover | Planned |
+| 2. [Calling frontier models in production](https://github.com/IcodeNet/icode-course-fde-models) | Calling large hosted models safely, reusing this course's validation, fakes, retries and service | Being written |
+| 3. [MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents) | Giving agents safe access to a customer's systems | Coming soon |
+| 4. [Retrieval in the enterprise](https://github.com/IcodeNet/icode-course-fde-retrieval) | Finding the right passage in a customer's own documents | Coming soon |
+| 5. [Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals) | Measuring an AI system before release, and watching it after | Coming soon |
+| 6. [Data pipelines for AI](https://github.com/IcodeNet/icode-course-fde-data) | Moving and preparing a customer's data for AI | Coming soon |
+| 7. [Ship it in the customer's environment](https://github.com/IcodeNet/icode-course-fde-ship) | Containers and deployment where the customer runs things | Coming soon |
+| 8. [The field engagement capstone](https://github.com/IcodeNet/icode-course-fde-capstone) | A whole engagement, from first meeting to handover | Coming soon |
 
 Later on the path, [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents that use tools. Its lessons on structured output and on running a service use, for agents, the validation of Module 2 and the service basics of Module 5. If you want to see inside a language model first, [Homer AI](https://github.com/IcodeNet/homer-ai) builds a small one. Neither is needed here.
 
