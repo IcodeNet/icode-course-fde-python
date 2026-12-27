@@ -4,6 +4,10 @@ AI engineers spend most of their time on ordinary software: reading a customer's
 
 **The goal:** write Python the way production AI teams do: a project anyone can install the same way, typed and checked code, validated data, tests that fail when the behaviour breaks, calls to other systems with timeouts, limits and retries, and a small API service that a customer's team can run and take over.
 
+**What we build:** step by step, the acme-hotels maintenance log, the housekeeping and maintenance service of an invented hotel group, and the first version of [hotels portfolio project 5, icode-hotel-ops-log](https://github.com/IcodeNet/icode-hotel-ops-log).
+
+**Why:** hotel staff report broken things on paper and in chat, and jobs get lost or done twice. At the end you can show an employer or a customer a tested, documented service that their own team can run and change.
+
 **Who it is for:** people who know basic Python (variables, functions, lists, dictionaries, loops and `if`) and can use a terminal and git at a basic level. No AI knowledge is needed.
 
 **Free and offline.** There is no account, no API key and no charge. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every room, report and member of staff is made up. `npm run setup` installs the tools and libraries the lessons use (pytest, [uv](https://docs.astral.sh/uv/), [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/), [Pydantic](https://docs.pydantic.dev/latest/), [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), [httpx](https://www.python-httpx.org/), [Hypothesis](https://hypothesis.readthedocs.io/), [pytest-cov](https://pytest-cov.readthedocs.io/), [tenacity](https://tenacity.readthedocs.io/en/latest/), [FastAPI](https://fastapi.tiangolo.com/), [uvicorn](https://uvicorn.dev/), [structlog](https://www.structlog.org/en/stable/), [SQLAlchemy](https://docs.sqlalchemy.org/en/21/) with [aiosqlite](https://aiosqlite.omnilib.dev/en/stable/) and greenlet, [Alembic](https://alembic.sqlalchemy.org/en/latest/), tzdata and [PyYAML](https://pyyaml.org/wiki/PyYAMLDocumentation)) into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
@@ -58,7 +62,7 @@ The # column is the step number that the workshop shows: the module, a dot, and 
 
 It is course 1 of the **forward deployed AI engineer** track. A forward deployed engineer works inside a customer's organisation: they find the problem, build a working AI system, take it into production and stay until the customer's team has adopted it.
 
-1. **This course:** the engineering under every AI system.
+1. **This course:** the engineering under every AI system. Its capstone builds the first version of [icode-hotel-ops-log](https://github.com/IcodeNet/icode-hotel-ops-log), a project in iCode's hotels portfolio.
 2. [Calling frontier models in production](https://github.com/IcodeNet/icode-course-fde-models): its capstone, the acme-hotels guest message assistant, reuses this course's validation, test fakes, retry and limit code, and the shape of the service.
 3. [MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents).
 4. [Retrieval in the enterprise](https://github.com/IcodeNet/icode-course-fde-retrieval).

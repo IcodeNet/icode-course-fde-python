@@ -92,7 +92,7 @@ As written, Module 5 follows this list in five steps and a recap, with three cho
 - The health check comes as two, liveness (`/health`) and readiness (`/ready`), and the logs carry a request id, because the team that runs the service needs both to find a request and to know when the service may take traffic.
 - The service is run with uvicorn, and the lessons describe a graceful shutdown through the lifespan. Streaming answers, which AI services often send, are not covered in this module: course 2 of the track, [Calling frontier models in production](https://github.com/IcodeNet/icode-course-fde-models), covers them, where a model produces the stream.
 
-**Module 6 · Capstone (advanced): the acme-hotels maintenance log.** This builds the service behind our hotels portfolio project 5, the housekeeping and maintenance log for a synthetic hotel group. Staff report a problem, the system records it as a job (room, issue, urgency), the duty manager assigns it, and a daily summary shows what is still open. A report that is unclear is marked for a person to check. Without a model, "unclear" means the Module 0 cases: no room, a room that does not exist, or no urgency that can be read.
+**Module 6 · Capstone (advanced): the acme-hotels maintenance log.** This builds the service behind our [hotels portfolio project 5](https://github.com/IcodeNet/icode-hotel-ops-log), the housekeeping and maintenance log for a synthetic hotel group. Staff report a problem, the system records it as a job (room, issue, urgency), the duty manager assigns it, and a daily summary shows what is still open. A report that is unclear is marked for a person to check. Without a model, "unclear" means the Module 0 cases: no room, a room that does not exist, or no urgency that can be read.
 
 The capstone uses every module before it:
 - **Job records:** stored in SQLite (a database kept in a single file) through SQLAlchemy 2 (a library that maps Python classes to database tables). The endpoints are async throughout, so the database is used through SQLAlchemy's async mode with aiosqlite, and a query does not block the event loop (the part of async Python that switches between waiting tasks) while it runs. SQLite still lets only one writer in at a time, so writes wait their turn. Migrations (scripted, versioned changes to the tables) use Alembic, set up from its async template (`alembic init -t async`), so the customer's team can change the schema later.
@@ -131,7 +131,7 @@ A working, tested and documented service for a realistic customer. The learner c
 
 ## Next
 
-- **[Course 2 of the track, Calling frontier models in production](https://github.com/IcodeNet/icode-course-fde-models):** its capstone is the acme-hotels guest message assistant, hotels portfolio project 1. It reuses this course's validation, test fakes, retry and limit code, and the shape of the service.
+- **[Course 2 of the track, Calling frontier models in production](https://github.com/IcodeNet/icode-course-fde-models):** its capstone is the acme-hotels guest message assistant, [hotels portfolio project 1](https://github.com/IcodeNet/icode-hotel-guest-assistant). It reuses this course's validation, test fakes, retry and limit code, and the shape of the service.
 - **[LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course):** comes later in the track. Once this course is live, a pull request to build there links lessons 3 and 15 back to Modules 2 and 5.
 
 ## What's new here
