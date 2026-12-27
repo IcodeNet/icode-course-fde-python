@@ -111,8 +111,8 @@ explanation: >-
 - [aiosqlite](https://aiosqlite.omnilib.dev/en/stable/), and SQLite's pages on [foreign keys](https://www.sqlite.org/foreignkeys.html), [AUTOINCREMENT](https://www.sqlite.org/autoinc.html) and [locking](https://www.sqlite.org/lockingv3.html)
 - [Alembic: tutorial](https://alembic.sqlalchemy.org/en/latest/tutorial.html), [autogenerate](https://alembic.sqlalchemy.org/en/latest/autogenerate.html) and [batch migrations](https://alembic.sqlalchemy.org/en/latest/batch.html)
 - [The IETF draft on the Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
-- [RFC 9110: HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110), with [403](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.4), [409](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.10) and [If-Match](https://www.rfc-editor.org/rfc/rfc9110#section-13.1.1)
-- [Python: zoneinfo](https://docs.python.org/3/library/zoneinfo.html), and [the tzdata package](https://tzdata.readthedocs.io/en/latest/)
+- [RFC 9110: HTTP semantics](https://www.rfc-editor.org/info/rfc9110/), with [403](https://www.rfc-editor.org/info/rfc9110/), [409](https://www.rfc-editor.org/info/rfc9110/) and [If-Match](https://www.rfc-editor.org/info/rfc9110/)
+- [Python: zoneinfo](https://docs.python.org/3/library/zoneinfo.html), and [the tzdata package](https://tzdata.python.org/)
 - [GitHub Actions: workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), and [coverage.py: configuration](https://coverage.readthedocs.io/en/latest/config.html)
 
 **Next:** the course is complete. Run `npm run certificate -- --name "Your name"` once every coding task passes, then take the capstone into a repository of your own, as step 6.8 shows.

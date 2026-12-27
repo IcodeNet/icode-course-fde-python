@@ -84,8 +84,8 @@ explanation: >-
 - [The ASGI specification](https://asgi.readthedocs.io/en/latest/), and [httpx: transports](https://www.python-httpx.org/advanced/transports/)
 - [Python: secrets.compare_digest](https://docs.python.org/3/library/secrets.html#secrets.compare_digest) and [contextvars](https://docs.python.org/3/library/contextvars.html)
 - [structlog](https://www.structlog.org/en/stable/) and [uvicorn: settings](https://uvicorn.dev/settings/)
-- [RFC 9110: HTTP semantics, section 15 on status codes](https://www.rfc-editor.org/rfc/rfc9110#section-15), and [RFC 9457: problem details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457)
+- [RFC 9110: HTTP semantics, section 15 on status codes](https://www.rfc-editor.org/info/rfc9110/), and [RFC 9457: problem details for HTTP APIs](https://www.rfc-editor.org/info/rfc9457/)
 - [OpenAPI specification](https://spec.openapis.org/oas/latest.html)
-- [OWASP API Security Top 10](https://owasp.org/API-Security/)
+- [OWASP API Security Top 10](https://api-security.owasp.org/)
 
 **Next:** Module 6, the capstone, turns this service into the acme-hotels maintenance log: jobs in a database, set statuses, an idempotency key on every new job, permissions and an audit trail.

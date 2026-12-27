@@ -14,7 +14,7 @@ And when the hotel asks "who moved this job back to the queue at three in the mo
 PATCH /jobs/job-0007   {"status": "assigned", "engineer": "Kit Example", "version": 1}
 ```
 
-When the job is at version 2 by then, the service refuses with **409 Conflict** and the words "the job has changed since you read it: read it again, then decide". The second manager's screen reloads the job, sees Robin, and decides with the facts. HTTP has its own way to say the same, an `ETag` header on the answer and `If-Match` on the change, refused with **412 Precondition Failed** ([RFC 9110: If-Match](https://www.rfc-editor.org/rfc/rfc9110#section-13.1.1)); this service puts the version in the JSON, where every caller sees it.
+When the job is at version 2 by then, the service refuses with **409 Conflict** and the words "the job has changed since you read it: read it again, then decide". The second manager's screen reloads the job, sees Robin, and decides with the facts. HTTP has its own way to say the same, an `ETag` header on the answer and `If-Match` on the change, refused with **412 Precondition Failed** ([RFC 9110: If-Match](https://www.rfc-editor.org/info/rfc9110/)); this service puts the version in the JSON, where every caller sees it.
 
 **Two checks, for two timings.**
 

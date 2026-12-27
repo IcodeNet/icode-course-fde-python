@@ -18,7 +18,7 @@ This step makes every error answer one the service chose: a 422 that names each 
 
 **HTTPException answers are already safe.** The 401 Unauthorized, 404 Not Found and 503 Service Unavailable of steps 5.1 and 5.2 are `HTTPException`s, whose `detail` is words the service chose. FastAPI's default handler sends them as `{"detail": ...}`, which stays.
 
-**A limit on the body.** A service that reads any body whole can be made to use all its memory by one caller. `app.include_router(router, max_body_size=MAX_BODY)` refuses a body over 16,384 bytes, for every endpoint on the router, with **413 Content Too Large** ([RFC 9110, section 15.5.14](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.14)). It checks two ways, as a repository test shows:
+**A limit on the body.** A service that reads any body whole can be made to use all its memory by one caller. `app.include_router(router, max_body_size=MAX_BODY)` refuses a body over 16,384 bytes, for every endpoint on the router, with **413 Content Too Large** ([RFC 9110, section 15.5.14](https://www.rfc-editor.org/info/rfc9110/)). It checks two ways, as a repository test shows:
 
 - **A body with a `Content-Length` header** (the size, sent before the body) over the limit is refused without reading it. Starlette answers it in plain text, `Content Too Large`.
 - **A body sent in pieces with no length** (chunked) is counted as it arrives, and refused as soon as it passes the limit. This answer goes through FastAPI's handler, as `{"detail": "Content Too Large"}`.
