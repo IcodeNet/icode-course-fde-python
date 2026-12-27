@@ -26,7 +26,7 @@ Most of an AI engineer's work is ordinary software: reading a customer's data, c
 
 Later on the path, [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents that use tools.
 
-**What is ready:** the whole course, Modules 0 to 6, from the opening to the capstone: the acme-hotels maintenance log, a FastAPI service on its own SQLite database, with migrations, set statuses, permissions, no lost updates, an audit trail, a daily summary, a CI workflow and a handover note.
+**What is ready:** the whole course, Modules 0 to 6, from the opening to the capstone: the acme-hotels maintenance log ([icode-hotel-ops-log](https://github.com/IcodeNet/icode-hotel-ops-log)), a FastAPI service on its own SQLite database, with migrations, set statuses, permissions, no lost updates, an audit trail, a daily summary, a CI workflow and a handover note.
 
 **Before you start:** you need basic Python, and Python 3.12 or later from [python.org](https://www.python.org/downloads/) (`python3 --version` checks it). `npm run setup` installs pytest, uv, ruff, mypy and the libraries the lessons use into the course's own environment, and `npm run doctor` checks them. Step 0.1, **Start here**, explains everything in full.
 
