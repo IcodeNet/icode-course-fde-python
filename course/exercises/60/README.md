@@ -4,7 +4,7 @@
 
 Module 5 ends with a service that other systems can call, and step 5.1 says plainly what it lacks: the jobs live in a dictionary, so a restart loses every one of them, and two copies of the service each have their own. A hotel cannot run on that. The night shift's leak in room 214 has to be there when the morning shift arrives, whatever happened to the process in between.
 
-This module is the capstone: the **acme-hotels maintenance log**, the service behind our hotels portfolio project 5 (planned), the housekeeping and maintenance log for a synthetic hotel group. It builds on every module before it, and it starts where the jobs are kept. This step keeps them in **SQLite**, a database that lives in a single file, through **SQLAlchemy 2**, the library that most Python services use to talk to a database. Nothing here is the web service yet: the step writes the functions that save and read jobs, and step 6.3 puts them behind the API.
+This module is the capstone: the **acme-hotels maintenance log**, the service behind our hotels portfolio project 5, the housekeeping and maintenance log for a synthetic hotel group. It builds on every module before it, and it starts where the jobs are kept. This step keeps them in **SQLite**, a database that lives in a single file, through **SQLAlchemy 2**, the library that most Python services use to talk to a database. Nothing here is the web service yet: the step writes the functions that save and read jobs, and step 6.3 puts them behind the API.
 
 ## Theory
 

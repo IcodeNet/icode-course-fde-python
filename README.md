@@ -59,13 +59,13 @@ The # column is the step number that the workshop shows: the module, a dot, and 
 It is course 1 of the **forward deployed AI engineer** track. A forward deployed engineer works inside a customer's organisation: they find the problem, build a working AI system, take it into production and stay until the customer's team has adopted it.
 
 1. **This course:** the engineering under every AI system.
-2. Calling frontier models in production (planned): its capstone, the acme-hotels guest message assistant, reuses this course's validation, test fakes, retry and limit code, and the shape of the service.
-3. MCP servers and agent skills for customer systems (planned).
-4. Retrieval in the enterprise (planned).
-5. Eval gates and production monitoring (planned).
-6. Data pipelines for AI (planned).
-7. Ship it in the customer's environment (planned).
-8. The field engagement capstone (planned).
+2. [Calling frontier models in production](https://github.com/IcodeNet/icode-course-fde-models): its capstone, the acme-hotels guest message assistant, reuses this course's validation, test fakes, retry and limit code, and the shape of the service.
+3. [MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents).
+4. [Retrieval in the enterprise](https://github.com/IcodeNet/icode-course-fde-retrieval).
+5. [Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals).
+6. [Data pipelines for AI](https://github.com/IcodeNet/icode-course-fde-data).
+7. [Ship it in the customer's environment](https://github.com/IcodeNet/icode-course-fde-ship).
+8. [The field engagement capstone](https://github.com/IcodeNet/icode-course-fde-capstone).
 
 Later on the path, [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents that use tools.
 

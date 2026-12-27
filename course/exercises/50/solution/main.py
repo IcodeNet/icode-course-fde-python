@@ -62,7 +62,7 @@ class Job(BaseModel):
 
 
 class JobStore:
-    """The jobs, kept in memory while the service runs. Module 6 (planned) keeps them in a database."""
+    """The jobs, kept in memory while the service runs. Module 6 keeps them in a database."""
 
     def __init__(self) -> None:
         self.jobs: dict[str, Job] = {}

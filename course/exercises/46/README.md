@@ -38,7 +38,7 @@ async for attempt in retrying:
 - `sleep=`: the function that waits; `asyncio.sleep` in production, a fake in the tests.
 - `reraise=True`: after the last attempt, raise its own error, our `RotaError`, rather than tenacity's `RetryError`.
 
-A retry loop by hand is about fifteen lines, and tenacity does the same with each decision named. Course 2 of the track (planned) uses it for calls to language models, which fail in the same ways.
+A retry loop by hand is about fifteen lines, and tenacity does the same with each decision named. [Course 2 of the track, Calling frontier models in production](https://github.com/IcodeNet/icode-course-fde-models), uses it for calls to language models, which fail in the same ways.
 
 **A retry budget.** In a large service, teams also cap retries across all calls, for example at one retry for every ten calls, so that a slow rota system does not get many times its normal traffic. This step's limit of four attempts and a deadline for the retries is the same idea for a single call.
 

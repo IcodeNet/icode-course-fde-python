@@ -90,4 +90,4 @@ The tables come from the migrations in `migrations/versions/`, applied in order 
 - A report repeated with its key gets the job as it is now, not the first answer itself: a repeat after the duty manager has assigned the job shows it assigned. The IETF draft on the header keeps the first answer.
 - A report's fingerprint covers every field of the report. A release that adds a field with a default changes every fingerprint, so a retry sent across that release is refused with 422 Unprocessable Content as a reused key.
 - The summary reads every job reported before the day's end, which is fine for a few thousand jobs and slow for millions.
-- Reports come from the tablet app's form. A free-text or voice report turned into a job by a language model is planned for the next course.
+- Reports come from the tablet app's form. A free-text or voice report turned into a job by a language model is the work of the next course, [Calling frontier models in production](https://github.com/IcodeNet/icode-course-fde-models).
