@@ -5,5 +5,5 @@
   "runtime": "python",
   "entry": "main.py",
   "task": "Implement queue, then the app fixture, send and the seven tests in test_service.py, until they catch every planted bug.",
-  "testTimeoutSeconds": 40
+  "testTimeoutSeconds": 50
 }

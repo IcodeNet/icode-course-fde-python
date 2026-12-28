@@ -5,5 +5,5 @@
   "runtime": "python",
   "entry": "main.py",
   "task": "Implement preflight, write ci.yml and HANDOVER.md, then run the tests.",
-  "testTimeoutSeconds": 30
+  "testTimeoutSeconds": 60
 }

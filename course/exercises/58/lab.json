@@ -4,5 +4,6 @@
   "description": "Make the service observable: one JSON log line per request with structlog, a request id bound with context variables and sent back in X-Request-ID, nothing private in any line, and liveness and readiness checks that follow the lifespan.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement request_id_for, log_requests, health and ready, then run the tests and serve the service with uvicorn."
+  "task": "Implement request_id_for, log_requests, health and ready, then run the tests and serve the service with uvicorn.",
+  "testTimeoutSeconds": 20
 }

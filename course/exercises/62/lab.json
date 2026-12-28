@@ -4,5 +4,6 @@
   "description": "Replace Module 5's in-memory store with the database without changing the API: one session per request from a dependency, test databases through dependency_overrides, 503 Service Unavailable when the database cannot be used, and a /ready that turns false when it goes down.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement get_session, the three job endpoints, database_ready and ready, then run the tests and serve the service on a migrated database."
+  "task": "Implement get_session, the three job endpoints, database_ready and ready, then run the tests and serve the service on a migrated database.",
+  "testTimeoutSeconds": 20
 }

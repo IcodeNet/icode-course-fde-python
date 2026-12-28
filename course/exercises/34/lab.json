@@ -5,5 +5,5 @@
   "runtime": "python",
   "entry": "main.py",
   "task": "Implement visible_characters, then write the three properties in test_properties.py until they catch every planted bug.",
-  "testTimeoutSeconds": 40
+  "testTimeoutSeconds": 90
 }

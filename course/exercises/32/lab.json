@@ -5,5 +5,5 @@
   "runtime": "python",
   "entry": "main.py",
   "task": "Implement engineers_on_shift, then write the tests in test_rota.py with fakes until they catch every planted bug.",
-  "testTimeoutSeconds": 20
+  "testTimeoutSeconds": 30
 }

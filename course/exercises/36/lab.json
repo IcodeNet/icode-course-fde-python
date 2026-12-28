@@ -4,5 +4,6 @@
   "description": "Measure with pytest-cov which lines and branches of on_shift the tests run, and see a function that is 100% covered and still wrong. Tests at the edges of each shift catch what coverage cannot.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement on_shift, then make the tests in test_shifts.py run all of it and catch every planted bug."
+  "task": "Implement on_shift, then make the tests in test_shifts.py run all of it and catch every planted bug.",
+  "testTimeoutSeconds": 20
 }
