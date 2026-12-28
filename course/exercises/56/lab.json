@@ -4,5 +4,6 @@
   "description": "Add the duty manager's queue, then write the tests for the whole service yourself: in memory with httpx.ASGITransport, the settings and the rota system replaced with app.dependency_overrides and a fake. The step plants seven bugs, and your tests must catch every one.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement queue, then the app fixture, send and the seven tests in test_service.py, until they catch every planted bug."
+  "task": "Implement queue, then the app fixture, send and the seven tests in test_service.py, until they catch every planted bug.",
+  "testTimeoutSeconds": 40
 }

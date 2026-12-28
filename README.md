@@ -123,7 +123,7 @@ From `course/`:
 | `npm run doctor` | Checks the engine, Node.js, Python, the packages and the uv, ruff and mypy commands |
 | `npm start` | Starts the workshop |
 | `npm run validate` | Checks the course structure and the check questions |
-| `npm test` | Checks that every starter fails, every solution passes, and the learner journey works |
+| `npm test` | Checks that every starter fails, every solution passes, and the learner journey works. Each step runs within its own time limit, the one a learner gets: 15 seconds, or the `testTimeoutSeconds` in its `lab.json` |
 | `npm run test:tools` | Unit tests for the course's runner scripts |
 | `npm run certificate -- --name "Your name"` | Issues a certificate once every coding task passes |
 
