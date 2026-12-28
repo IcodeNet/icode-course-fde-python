@@ -4,5 +4,6 @@
   "description": "Accept an Idempotency-Key with each report, keep it with its job behind a unique index, insert first and look second, so a report sent again, even at the same moment, makes one job, and a key sent with another report is 422 Unprocessable Content.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement report_hash, record_report and report_a_problem, then run the tests, the five copies at once among them."
+  "task": "Implement report_hash, record_report and report_a_problem, then run the tests, the five copies at once among them.",
+  "testTimeoutSeconds": 30
 }

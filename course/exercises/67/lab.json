@@ -4,5 +4,6 @@
   "description": "Hand the service over: a pre-flight check for the team that starts it, a GitHub Actions workflow that runs every check with a coverage floor, and a handover note that tests keep in step with the code.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement preflight, write ci.yml and HANDOVER.md, then run the tests."
+  "task": "Implement preflight, write ci.yml and HANDOVER.md, then run the tests.",
+  "testTimeoutSeconds": 60
 }
