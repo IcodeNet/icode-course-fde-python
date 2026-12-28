@@ -6,11 +6,11 @@ Module 1 checks our own code: uv installs it the same way, ruff holds it to writ
 
 The Acme Riverside Hotel's tablet app sends each maintenance report as a JSON object (text in the shape of a Python dictionary), such as `{"room": "214", "issue": "leaking tap in the bathroom", "urgency": "urgent"}`. Step 0.2 checks reports by hand, with `split`, a regular expression and a row of `if`s. Each new rule means more of those, in more places.
 
-**Validation** means checking that incoming data has the right shape and values before the program uses it. [Pydantic](https://docs.pydantic.dev/latest/) does it from a class that describes the data: you write the rules once, as the class's fields, and Pydantic checks every report against them and says exactly which field broke which rule.
+**Validation** means checking that incoming data has the right shape and values before the program uses it. [Pydantic](https://pydantic.dev/docs/validation/latest/get-started/) does it from a class that describes the data: you write the rules once, as the class's fields, and Pydantic checks every report against them and says exactly which field broke which rule.
 
 ## Theory
 
-**A model is a class of fields.** A Pydantic model is a class that inherits from `BaseModel`. Each field is a name with a type hint, as in a dataclass. `Report.model_validate(payload)` checks a dictionary against the fields and returns a `Report`, or raises `ValidationError`, which lists every problem it found, not only the first. The [Pydantic guide to models](https://docs.pydantic.dev/latest/concepts/models/) has the details.
+**A model is a class of fields.** A Pydantic model is a class that inherits from `BaseModel`. Each field is a name with a type hint, as in a dataclass. `Report.model_validate(payload)` checks a dictionary against the fields and returns a `Report`, or raises `ValidationError`, which lists every problem it found, not only the first. The [Pydantic guide to models](https://pydantic.dev/docs/validation/latest/concepts/models/) has the details.
 
 **Field rules.** `Field(...)` adds a rule to a field. This step uses three:
 
@@ -20,7 +20,7 @@ The Acme Riverside Hotel's tablet app sends each maintenance report as a JSON ob
 | `Field(min_length=3, max_length=200)` | The text has 3 to 200 characters | `string_too_short`, `string_too_long` |
 | `Literal["low", "normal", "urgent"]` | The value is one of exactly these three | `literal_error` |
 
-A field with no default, such as `room`, must be there (`missing` when it is not); `guest_in_room: bool = False` may be left out. The [Pydantic guide to fields](https://docs.pydantic.dev/latest/concepts/fields/) lists every rule.
+A field with no default, such as `room`, must be there (`missing` when it is not); `guest_in_room: bool = False` may be left out. The [Pydantic guide to fields](https://pydantic.dev/docs/validation/latest/concepts/fields/) lists every rule.
 
 **Why `[0-9]` and not `\d`.** In Pydantic's patterns, `\d` matches any digit in Unicode, not just 0 to 9: the Arabic-Indic digits `٢١٤` pass `^\d{3}$`. The hotel's rooms are numbered with 0 to 9, so the rule says so. The course's repository tests check this against the installed Pydantic.
 
@@ -30,7 +30,7 @@ A field with no default, such as `room`, must be there (`missing` when it is not
 - `str_strip_whitespace=True` removes spaces around text before the other rules run, so `"  x  "` is still too short.
 - `frozen=True` stops anyone changing a report after it is made: `report.urgency = "low"` raises `ValidationError`.
 
-**Pydantic converts some values, and refuses others.** By default Pydantic runs in lax mode: it converts a value when the meaning is clear. The text `"yes"` becomes `True` for a `bool` field. A number is not turned into text, though: `{"room": 214}` is refused with `string_type`. The [conversion table](https://docs.pydantic.dev/latest/concepts/conversion_table/) shows what each type accepts.
+**Pydantic converts some values, and refuses others.** By default Pydantic runs in lax mode: it converts a value when the meaning is clear. The text `"yes"` becomes `True` for a `bool` field. A number is not turned into text, though: `{"room": 214}` is refused with `string_type`. The [conversion table](https://pydantic.dev/docs/validation/latest/concepts/conversion_table/) shows what each type accepts.
 
 **What field rules cannot know.** Room 999 is three digits, so it passes. Only the hotel's list of rooms says that it does not exist, as step 0.2 found. Step 2.2 adds that check, as a custom validator.
 

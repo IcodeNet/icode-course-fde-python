@@ -83,8 +83,8 @@ explanation: >-
 - [Python: asyncio tasks and task groups](https://docs.python.org/3/library/asyncio-task.html#task-groups)
 - [Python: asyncio synchronisation primitives](https://docs.python.org/3/library/asyncio-sync.html), with `Semaphore`
 - [tenacity](https://tenacity.readthedocs.io/en/latest/)
-- [RFC 9110, section 9.2.2: idempotent methods](https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2), and [section 10.2.3: Retry-After](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3)
-- [RFC 6585, section 4: 429 Too Many Requests](https://www.rfc-editor.org/rfc/rfc6585#section-4)
+- [RFC 9110, section 9.2.2: idempotent methods](https://www.rfc-editor.org/info/rfc9110/), and [section 10.2.3: Retry-After](https://www.rfc-editor.org/info/rfc9110/)
+- [RFC 6585, section 4: 429 Too Many Requests](https://www.rfc-editor.org/info/rfc6585/)
 - [IETF draft: the Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 
 **Next:** Module 5 serves the maintenance code as a FastAPI service, starting with step 5.1: a report in, a job out.

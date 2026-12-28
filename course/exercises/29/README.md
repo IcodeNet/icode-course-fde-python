@@ -65,11 +65,11 @@ explanation: >-
 
 ## Further reading
 
-- [Pydantic: models](https://docs.pydantic.dev/latest/concepts/models/)
-- [Pydantic: fields](https://docs.pydantic.dev/latest/concepts/fields/), with every field rule
-- [Pydantic: validators](https://docs.pydantic.dev/latest/concepts/validators/)
-- [Pydantic: conversion table](https://docs.pydantic.dev/latest/concepts/conversion_table/), for what lax and strict mode accept
-- [Pydantic: settings management](https://docs.pydantic.dev/latest/concepts/pydantic_settings/), for pydantic-settings and .env files
+- [Pydantic: models](https://pydantic.dev/docs/validation/latest/concepts/models/)
+- [Pydantic: fields](https://pydantic.dev/docs/validation/latest/concepts/fields/), with every field rule
+- [Pydantic: validators](https://pydantic.dev/docs/validation/latest/concepts/validators/)
+- [Pydantic: conversion table](https://pydantic.dev/docs/validation/latest/concepts/conversion_table/), for what lax and strict mode accept
+- [Pydantic: settings management](https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/), for pydantic-settings and .env files
 - [Open Worldwide Application Security Project (OWASP): error handling cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html)
 - [The twelve-factor app: config](https://12factor.net/config)
 - [LangChain and LangGraph, lesson 3: Structured output](https://github.com/IcodeNet/langchain-langgraph-course/blob/main/course/exercises/03/README.md), which uses a Pydantic model and `ValidationError` for a language model's structured output
