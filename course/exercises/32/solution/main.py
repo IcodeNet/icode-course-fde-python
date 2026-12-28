@@ -11,7 +11,7 @@ import httpx
 from pydantic import BaseModel, Field, SecretStr, ValidationError
 
 # Where the rota system would be. Names that end in .test are reserved for testing (RFC 2606): no real computer has one.
-ROTA_URL = "http://rota.acme-hotels.test"
+ROTA_URL = "https://rota.acme-hotels.test"  # HTTPS: the key goes in every request
 # The most each call waits, in seconds: 2 to connect, and 5 for each of the other three waits
 # (step 4.1 explains all four).
 TIMEOUT = httpx.Timeout(5.0, connect=2.0)

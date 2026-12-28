@@ -45,6 +45,7 @@ from sqlalchemy.engine.interfaces import DBAPIConnection
 from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.pool import ConnectionPoolEntry
 from sqlalchemy.types import TypeDecorator
@@ -195,9 +196,19 @@ def job_id(number: int) -> str:
     return f"job-{number:04d}"
 
 
+# The largest whole number SQLite stores. A job id whose number is larger names no job, and is never sent to SQLite.
+LARGEST_NUMBER = 2**63 - 1
+
+
 def job_number(job_id: str) -> int:
-    """The number in a job id that matches JOB_ID: 1 for job-0001."""
-    return int(job_id.removeprefix("job-"))
+    """The number in a job id that matches JOB_ID: 1 for job-0001, and 0, which no job has, for a number too large for
+    SQLite, so that the answer is 404 Not Found and never a 500."""
+    digits = job_id.removeprefix("job-")
+    # More digits than the largest number has can name no job. Checked before int(), which refuses more than 4,300.
+    if len(digits.lstrip("0")) > len(str(LARGEST_NUMBER)):
+        return 0
+    number = int(digits)
+    return number if number <= LARGEST_NUMBER else 0
 
 
 def as_job(record: JobRecord) -> Job:
@@ -383,13 +394,14 @@ async def move_job(session: AsyncSession, job_id: str, move: Move, role: Role, n
     """Move the job as in step 6.5, only if nobody has changed it since the caller read it, and add the move to its
     history in the same transaction; None when no job has this id.
 
-    Inside `async with session.begin():` read the record; raise StaleJob when record.version is not move.version,
-    since the caller decided on a job that is no longer there; check_move; set the status and assigned_to as in step
-    6.5; and add a JobEvent with the time, the role, the old and new status, and the engineer when the move assigns
-    one. The version check covers a caller who read long ago. Two requests that read the same version at the same
-    moment both pass it, and the WHERE version = ... of version_id_col stops the second: catch StaleDataError around
-    the whole block, since it is raised when the block flushes, and raise StaleJob from None instead. The block has
-    rolled back by then, so neither the move nor its event is kept.
+    Inside `async with session.begin():` read the record; raise StaleJob when record.version is not move.version, since
+    the caller decided on a job that is no longer there; check_move; set the status and assigned_to as in step 6.5, then
+    flag_modified(record, "status"), so that the row is written even when nothing in it changes (the same engineer
+    assigned again) and the version check runs on every move; and add a JobEvent with the time, the role, the old and
+    new status, and the engineer when the move assigns one. The version check covers a caller who read long ago. Two
+    requests that read the same version at the same moment both pass it, and the WHERE version = ... of version_id_col
+    stops the second: catch StaleDataError around the whole block, since it is raised when the block flushes, and raise
+    StaleJob from None instead. The block has rolled back by then, so neither the move nor its event is kept.
     """
     raise NotImplementedError("Not implemented: move_job")
 

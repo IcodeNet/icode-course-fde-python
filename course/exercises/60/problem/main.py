@@ -89,9 +89,19 @@ def job_id(number: int) -> str:
     return f"job-{number:04d}"
 
 
+# The largest whole number SQLite stores. A job id whose number is larger names no job, and is never sent to SQLite.
+LARGEST_NUMBER = 2**63 - 1
+
+
 def job_number(job_id: str) -> int:
-    """The number in a job id that matches JOB_ID: 1 for job-0001."""
-    return int(job_id.removeprefix("job-"))
+    """The number in a job id that matches JOB_ID: 1 for job-0001, and 0, which no job has, for a number too large for
+    SQLite, so that the answer is 404 Not Found and never a 500."""
+    digits = job_id.removeprefix("job-")
+    # More digits than the largest number has can name no job. Checked before int(), which refuses more than 4,300.
+    if len(digits.lstrip("0")) > len(str(LARGEST_NUMBER)):
+        return 0
+    number = int(digits)
+    return number if number <= LARGEST_NUMBER else 0
 
 
 def as_job(record: JobRecord) -> Job:

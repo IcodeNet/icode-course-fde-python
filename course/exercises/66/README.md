@@ -35,6 +35,8 @@ Both ends are 06:00 on the hotel's clock, turned into UTC. The tempting shortcut
 - `done`: the jobs finished in the same window, from the `done` events of the audit trail (step 6.6);
 - `still_open`: the jobs reported before the day's end and not finished before it, in the duty manager's order (step 3.1). A job finished the next morning is still open in the earlier day's summary, which is what that day's duty manager saw.
 
+A job finished before migration `0004` has status `done` and no `done` event, because the audit trail starts with that migration. When it finished is not known, so the summary leaves it out of both `done` and `still_open`, rather than show it as open for ever. A test builds such a job in a database at revision `0003`, then upgrades it.
+
 The comparisons in SQL are in UTC: the `UTCDateTime` type of step 6.1 turns the aware UTC bounds into the stored form, so `JobRecord.reported_at < ends` compares like with like. The summary reads every job reported before the day's end; that is fine for a few thousand jobs, and the handover lists it as a limit.
 
 `GET /summary/{day}` takes a date such as `2026-12-28`, for staff and the duty manager alike; anything else is 422 Unprocessable Content.

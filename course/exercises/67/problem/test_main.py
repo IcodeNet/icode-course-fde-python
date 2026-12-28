@@ -7,7 +7,10 @@ the course's own tools. No test reaches the network.
 """
 
 import asyncio
+import importlib.util
+import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -138,6 +141,32 @@ def test_the_workflow_checks_out_the_code_and_installs_uv_from_pinned_actions():
         assert re.fullmatch(r"v\d+(\.\d+)*|[0-9a-f]{40}", pin), f"pin {action} to a release (@v7) or a commit"
 
 
+def uv_version():
+    """The version of the uv that runs these checks: the course's own (python -m uv), or, in the service's own
+    repository, the uv binary that `uv run` names in the UV variable, or the one on the PATH."""
+    if importlib.util.find_spec("uv") is not None:
+        command = [sys.executable, "-m", "uv"]
+    else:
+        found = os.environ.get("UV") or shutil.which("uv")
+        assert found, "install uv: the workflow and these checks need it"
+        command = [found]
+    answer = subprocess.run([*command, "--version"], capture_output=True, text=True, check=True, timeout=60)
+    return answer.stdout.split()[1]  # "uv 0.14.0 (...)"
+
+
+def test_the_workflow_installs_the_uv_release_the_course_installs():
+    # Without a version, setup-uv installs the newest uv, which may read or rewrite uv.lock differently from the uv
+    # that wrote it. The course installs one release of uv; the workflow names the same one.
+    [step] = [
+        step
+        for job in workflow().get("jobs", {}).values()
+        for step in job.get("steps", [])
+        if step.get("uses", "").startswith("astral-sh/setup-uv@")
+    ]
+    pinned, installed = str((step.get("with") or {}).get("version", "")), uv_version()
+    assert pinned == installed, f"give setup-uv `version: '{installed}'`, the uv the course installs"
+
+
 @pytest.mark.parametrize(
     "command",
     [
@@ -261,6 +290,15 @@ def test_change_the_schema_covers_making_checking_and_undoing_a_migration():
 def test_the_known_limits_are_a_list():
     items = re.findall(r"^[-*] \S", section("Known limits"), re.MULTILINE)
     assert len(items) >= 3, "list at least three known limits, one per line"
+
+
+def test_the_known_limits_say_how_jobs_from_before_migration_0004_show():
+    # A database upgraded to migration 0004 has no history for the jobs it already held, and the summary leaves a job
+    # finished before the upgrade out of both "done" and "still open". The team needs to know why.
+    items = re.findall(r"^[-*] (.+)$", section("Known limits"), re.MULTILINE)
+    assert any("0004" in item and "summary" in item for item in items), (
+        "say in one of the 'Known limits' how jobs from before migration 0004 show in the summary"
+    )
 
 
 def test_the_handover_holds_no_secret():

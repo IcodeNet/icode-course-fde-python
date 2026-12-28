@@ -90,7 +90,7 @@ def test_no_measurements_is_an_error():
 
 
 def failure(kind):
-    return kind("spec", request=httpx.Request("GET", "http://rota.acme-hotels.test/shifts"))
+    return kind("spec", request=httpx.Request("GET", "https://rota.acme-hotels.test/shifts"))
 
 
 @pytest.mark.parametrize(

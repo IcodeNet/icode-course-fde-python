@@ -13,7 +13,7 @@ import httpx
 from pydantic import BaseModel, Field, SecretStr, ValidationError
 
 # Where the rota system would be. Names that end in .test are reserved for testing (RFC 2606): no real computer has one.
-ROTA_URL = "http://rota.acme-hotels.test"
+ROTA_URL = "https://rota.acme-hotels.test"  # HTTPS: the key goes in every request
 
 # Three of the four limits, in seconds. The lesson explains how each is chosen.
 CONNECT = 2.0  # to open a connection: a healthy system on the hotel's network accepts one in milliseconds

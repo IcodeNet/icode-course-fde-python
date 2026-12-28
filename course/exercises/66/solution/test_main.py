@@ -6,6 +6,8 @@ httpx.ASGITransport, with a clock that the test sets before each call. No test r
 """
 
 import asyncio
+import sqlite3
+from contextlib import closing
 from datetime import UTC, date, datetime
 
 import httpx
@@ -191,6 +193,21 @@ def test_still_open_comes_in_the_duty_managers_order(url):
     guest = hotel.report(utc(2026, 12, 28, 9, 0), urgency="urgent", guest=True)
     normal = hotel.report(utc(2026, 12, 28, 10, 0), urgency="normal")
     assert ids(hotel.summary("2026-12-28").json()["still_open"]) == [guest, urgent, normal, low]
+
+
+def test_a_job_finished_before_migration_0004_is_in_neither_done_nor_still_open(tmp_path):
+    # Migration 0004 starts the audit trail, so a job finished before it has status "done" and no "done" event: when
+    # it finished is not known. It must not stay in "still open" for ever.
+    path = tmp_path / "maintenance.db"
+    url = f"sqlite+aiosqlite:///{path}"
+    migrate(url, to="0003")
+    with closing(sqlite3.connect(path)) as connection, connection:
+        insert = "INSERT INTO jobs (room, issue, urgency, guest_in_room, status, reported_at) VALUES (?, ?, ?, ?, ?, ?)"
+        connection.execute(insert, ("214", "leaking tap", "urgent", False, "done", "2026-12-27 20:00:00.000000"))
+        connection.execute(insert, ("305", "broken lamp", "low", False, "reported", "2026-12-27 21:00:00.000000"))
+    migrate(url)
+    reply = Hotel(url).summary("2026-12-28").json()
+    assert (ids(reply["done"]), ids(reply["still_open"])) == ([], ["job-0002"])
 
 
 def test_jobs_from_after_the_day_are_left_out(url):
