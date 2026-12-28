@@ -119,6 +119,18 @@ def test_a_rota_error_leaves_out_what_httpx_raised():
     assert error.value.__suppress_context__
 
 
+def test_the_key_goes_only_over_https():
+    # The key is in every request, so a rota address that starts http:// would send it in clear text.
+    seen = []
+
+    def fake(request):
+        seen.append(request.url.scheme)
+        return httpx.Response(200, json={"day": "2026-12-26", "on_shift": ON_SHIFT})
+
+    ask(fake)
+    assert seen == ["https"]
+
+
 # Your own tests: they must run the code, never skip, and use fakes through the client that production uses.
 
 # Names that skip a test, expect it to fail, or look at files, the environment or the code's text instead of running it.

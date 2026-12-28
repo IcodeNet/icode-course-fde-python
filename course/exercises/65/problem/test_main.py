@@ -192,6 +192,41 @@ def test_a_change_made_after_the_job_was_read_is_never_overwritten(url):
     assert asyncio.run(run()) == "refused"
 
 
+def test_the_same_engineer_assigned_again_from_an_old_copy_is_refused(url, path):
+    # As above, but the first session's move changes nothing in its old copy: the job says Robin Example, and the
+    # move assigns Robin Example again. SQLAlchemy writes no UPDATE for a row with no changes, so without
+    # flag_modified the version check never runs and the move succeeds on a job someone else has changed.
+    async def run():
+        engine = make_engine(url)
+        sessions = make_sessions(engine)
+        try:
+            async with sessions() as first, sessions() as second:
+                kept = JobRecord(
+                    room="214",
+                    issue="leak",
+                    urgency="urgent",
+                    guest_in_room=False,
+                    reported_at=START,
+                    status="assigned",
+                    assigned_to="Robin Example",
+                )
+                first.add(kept)
+                await first.commit()
+                await move_job(second, "job-0001", Move(**assign(1, "Kit Example")), "manager", START)
+                assert kept.version == 1, "the first session's copy is the old one"
+                try:
+                    await move_job(first, "job-0001", Move(**assign(1)), "manager", START)
+                except StaleJob:
+                    return "refused"
+                return "accepted"
+        finally:
+            await engine.dispose()
+
+    assert asyncio.run(run()) == "refused"
+    with closing(sqlite3.connect(path)) as connection:
+        assert connection.execute("SELECT assigned_to, version FROM jobs").fetchone() == ("Kit Example", 2)
+
+
 # The audit trail.
 
 

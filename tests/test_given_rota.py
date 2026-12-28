@@ -1,17 +1,20 @@
-"""The rota.py that the Module 5 steps are given: the cap on calls in flight and the deadline that the rate limit
-keeps to. tests/test_steps.py checks that every step has the same file, so these tests load step 5.2's copy.
-No test reaches the network or waits."""
+"""The rota.py that the Module 5 steps are given: the cap on calls in flight, the deadline that the rate limit
+keeps to, the HTTPS address and the Retry-After dates it cannot read. tests/test_steps.py checks that every step has
+the same file, so these tests load step 5.2's copy, or the copy that GIVEN_ROTA names (tests/test_planted_bugs.py
+plants a bug in a copy and runs these tests on it). No test reaches the network or waits."""
 
 import asyncio
 import importlib.util
-from datetime import date
+import os
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import httpx
 from pydantic import SecretStr
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("given_rota", ROOT / "course/exercises/52/solution/rota.py")
+GIVEN = os.environ.get("GIVEN_ROTA") or ROOT / "course/exercises/52/solution/rota.py"
+spec = importlib.util.spec_from_file_location("given_rota", GIVEN)
 rota = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rota)
 
@@ -151,3 +154,50 @@ def test_a_wait_refused_by_latest_claims_nothing():
     assert limit.next_start == fake.now + 3.0
     assert asyncio.run(limit.wait(latest=fake.now + 3.0)) is True
     assert fake.sleeps == [3.0]
+
+
+def test_a_sleep_that_ends_after_the_deadline_does_not_start_the_call():
+    # The start, 10.2, is not after `latest`, so the wait sleeps until it; the sleep ends a millisecond late, after
+    # `latest`, and the call must not start.
+    clock = [10.0]
+
+    async def late_sleep(seconds):
+        clock[0] += seconds + 0.001
+
+    limit = rota.RateLimit(5.0, clock=lambda: clock[0], sleep=late_sleep)
+    limit.next_start = 10.2
+    assert asyncio.run(limit.wait(latest=10.2)) is False
+
+
+def test_the_rota_key_goes_only_over_https():
+    seen = []
+
+    def handler(request):
+        seen.append((request.url.scheme, request.headers["Authorization"]))
+        return answer(request)
+
+    async def run():
+        async with rota.rota_client(SecretStr("k"), transport=httpx.MockTransport(handler)) as client:
+            return await rota.engineers_on_shift(client, DAY)
+
+    assert asyncio.run(run()) == ["Robin"]
+    assert seen == [("https", "Bearer k")]
+
+
+def test_a_retry_after_date_with_a_year_too_large_for_a_date_is_no_usable_header(monkeypatch):
+    now = datetime(2027, 1, 1, tzinfo=UTC)
+
+    # Python 3.12's parser raises OverflowError for a year this large, and later ones raise ValueError. The stand-in
+    # raises OverflowError on every Python, so that the test checks the same thing everywhere.
+    def overflows(value):
+        raise OverflowError("Python int too large to convert to C long")
+
+    huge = "Fri, 01 Jan 99999999999999999999999 00:00:00 GMT"
+    for parser in (None, overflows):
+        if parser is not None:
+            monkeypatch.setattr(rota, "parsedate_to_datetime", parser)
+        try:
+            seconds = rota.retry_after_seconds(huge, now)
+        except OverflowError:
+            raise AssertionError("a date the parser cannot read must give None, not OverflowError") from None
+        assert seconds is None

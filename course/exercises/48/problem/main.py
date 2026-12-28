@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field, SecretStr, ValidationError
 from tenacity import AsyncRetrying, RetryCallState, retry_if_exception
 
 # Where the rota system would be. Names that end in .test are reserved for testing (RFC 2606): no real computer has one.
-ROTA_URL = "http://rota.acme-hotels.test"
+ROTA_URL = "https://rota.acme-hotels.test"  # HTTPS: the key goes in every request
 # The four limits from step 4.1, in seconds.
 TIMEOUT = httpx.Timeout(connect=2.0, read=5.0, write=5.0, pool=1.0)
 # The most calls to the rota system that start each second (step 4.3).
@@ -142,7 +142,8 @@ def retry_after_seconds(value: str | None, now: datetime) -> float | None:
 
     The header is either a whole number of seconds in the digits 0 to 9, such as "120", or a date, such as
     "Fri, 01 Jan 2027 00:00:30 GMT" (email.utils.parsedate_to_datetime reads it). A date gives the seconds from `now`
-    until it, and 0.0 when it has passed. Spaces around the value are ignored; anything else is None.
+    until it, and 0.0 when it has passed. Spaces around the value are ignored; anything else is None, including a
+    date the parser cannot read: it raises TypeError, ValueError or, for a year too large for a date, OverflowError.
     """
     if value is None:
         return None
@@ -151,7 +152,7 @@ def retry_after_seconds(value: str | None, now: datetime) -> float | None:
         return float(value)
     try:
         when = parsedate_to_datetime(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):  # OverflowError: a year too large for a date
         return None
     if when.tzinfo is None:
         return None

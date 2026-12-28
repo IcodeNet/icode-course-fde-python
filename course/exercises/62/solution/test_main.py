@@ -124,6 +124,16 @@ def test_a_job_that_does_not_exist_is_404_not_found(url):
     assert (response.status_code, response.json()) == (404, {"detail": NO_SUCH_JOB})
 
 
+@pytest.mark.parametrize(
+    "job_id",
+    [f"job-{2**63}", "job-" + "9" * 4301],
+    ids=["one-more-than-sqlite-stores", "too-long-for-int"],
+)
+def test_a_job_id_too_large_for_sqlite_is_404_not_found_not_a_500(url, job_id):
+    [response] = calls(url, ("GET", f"/jobs/{job_id}", {}))
+    assert (response.status_code, response.json()) == (404, {"detail": NO_SUCH_JOB})
+
+
 def test_a_bad_report_is_422_with_the_safe_words_of_module_5(url, path):
     [response] = calls(url, report(room="999", urgency="soon"))
     assert response.status_code == 422

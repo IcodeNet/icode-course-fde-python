@@ -18,7 +18,7 @@ class JobRecord(Base):
     reported_at: Mapped[datetime] = mapped_column(UTCDateTime)
 ```
 
-`Mapped[int]` is a type hint, so mypy checks every use of `record.number` as it checks any other `int` (step 1.3). The **primary key** is the column that names each row; SQLite gives each new job the next number. The callers still see `job-0001`: `job_id(1)` makes the text from the number, and `job_number("job-0001")` reads it back, so the API of Module 5 stays as it is.
+`Mapped[int]` is a type hint, so mypy checks every use of `record.number` as it checks any other `int` (step 1.3). The **primary key** is the column that names each row; SQLite gives each new job the next number. The callers still see `job-0001`: `job_id(1)` makes the text from the number, and `job_number("job-0001")` reads it back, so the API of Module 5 stays as it is. SQLite stores whole numbers up to 2^63 - 1, about nine million million million, and `int()` refuses text of more than 4,300 digits, so `job_number` gives 0, a number no job has, for an id beyond either limit: such an id finds no job, rather than raising an error that a caller would see as 500 Internal Server Error.
 
 **Rules the database keeps.** Pydantic already refuses an urgency of `"panic"` (step 2.1). The table refuses it too, with a **CHECK constraint**, a rule the database applies to every row it stores: `urgency IN ('low', 'normal', 'urgent')`. The status column has one for the four statuses of a job's life, which step 6.5 puts to work. Two layers may look like one too many; the second one catches the bug in our own code, or the script someone runs by hand at night, that the first never sees. A test in this step makes such a bug on purpose, with `Report.model_construct`, which skips validation.
 

@@ -24,7 +24,7 @@ Coverage needs one setting that is easy to miss: `concurrency = ["greenlet", "th
 
 - `on:` both `push` and `pull_request`, so every change is checked before and after it is merged. YAML 1.1, which GitHub and PyYAML follow, reads a bare `on` as the value `true`; the tests allow for that.
 - `permissions: contents: read`, so the workflow's token can read the code and nothing else, and a `timeout-minutes` on the job, so a stuck run stops.
-- `actions/checkout` and `astral-sh/setup-uv`, each pinned to a release such as `@v7`, or better, to the full commit id with the release in a comment, so the code that runs cannot change under the same name. This repository's own workflow does that.
+- `actions/checkout` and `astral-sh/setup-uv`, each pinned to a release such as `@v7`, or better, to the full commit id with the release in a comment, so the code that runs cannot change under the same name. This repository's own workflow does that. Give `setup-uv` the `version` of uv too, the release the course installs (`0.14.0`): without it, the action installs the newest uv, which may read or rewrite `uv.lock` differently from the uv that wrote it.
 - Each check, through the locked environment: `uv sync --locked`, `uv run ruff check`, `uv run ruff format --check`, `uv run mypy main.py`, `uv run alembic upgrade head` and then `uv run alembic check`, which fails when the migrated database differs from the models, and `uv run pytest --cov=main` with `--cov-fail-under`, a **coverage floor** between 80 and 100. Step 3.4 says what a floor proves and what it does not: lines that no test runs fail the build, and lines that run unchecked do not.
 - No key in the file: a workflow file is public to everyone who can read the repository. A service that needs secrets in CI gets them from the repository's encrypted secrets.
 
@@ -37,7 +37,7 @@ Coverage needs one setting that is easy to miss: `concurrency = ["greenlet", "th
 - **Configure it** names every setting, from `Settings` itself: add a setting and the test asks for its line.
 - **Operate it** covers `/health`, `/ready`, the JSON logs, `X-Request-ID` and the pre-flight check.
 - **Change the schema** covers making a migration with `alembic revision --autogenerate`, applying it, checking it and undoing it.
-- **Known limits** lists at least three things the service does not do yet. Saying them plainly is what lets a team trust the rest.
+- **Known limits** lists at least three things the service does not do yet, and says how jobs from before migration `0004` show in the summary (step 6.7). Saying them plainly is what lets a team trust the rest.
 
 Neither file may hold a key: show a placeholder, such as `<a key of 16 characters or more>`.
 

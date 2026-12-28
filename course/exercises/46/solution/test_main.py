@@ -13,6 +13,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
+import main
 from main import (
     ATTEMPTS,
     DEADLINE,
@@ -159,6 +160,23 @@ def test_retry_after_seconds(value, seconds):
     assert retry_after_seconds(value, NEW_YEAR) == seconds
 
 
+def test_a_retry_after_date_with_a_year_too_large_for_a_date_is_none(monkeypatch):
+    # Python 3.12's parser raises OverflowError for a year this large, and later ones raise ValueError. The stand-in
+    # raises OverflowError on every Python, so that the test checks the same thing everywhere.
+    def overflows(value):
+        raise OverflowError("Python int too large to convert to C long")
+
+    huge = "Fri, 01 Jan 99999999999999999999999 00:00:00 GMT"
+    for parser in (None, overflows):
+        if parser is not None:
+            monkeypatch.setattr(main, "parsedate_to_datetime", parser)
+        try:
+            seconds = retry_after_seconds(huge, NEW_YEAR)
+        except OverflowError:
+            pytest.fail("a date the parser cannot read must give None, not OverflowError")
+        assert seconds is None
+
+
 # backoff: full jitter, from 0 to a cap that doubles and stops at MOST_WAIT.
 
 
@@ -248,7 +266,7 @@ def test_every_attempt_sends_the_same_request():
     rota = Scripted(status(503), ok())
     call(rota)
     assert {(r.method, str(r.url), r.headers["Authorization"]) for r in rota.requests} == {
-        ("GET", "http://rota.acme-hotels.test/shifts?day=2026-12-28", "Bearer spec-key")
+        ("GET", "https://rota.acme-hotels.test/shifts?day=2026-12-28", "Bearer spec-key")
     }
 
 

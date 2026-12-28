@@ -38,7 +38,7 @@ def test_a_client_sends_its_timeout_with_each_request_and_none_means_no_limit():
         return httpx.Response(200)
 
     for timeout in (httpx.Timeout(5.0, connect=2.0), None):
-        httpx.Client(transport=httpx.MockTransport(fake), timeout=timeout).get("http://rota.acme-hotels.test/")
+        httpx.Client(transport=httpx.MockTransport(fake), timeout=timeout).get("https://rota.acme-hotels.test/")
     assert seen == [
         {"connect": 2.0, "read": 5.0, "write": 5.0, "pool": 5.0},
         {"connect": None, "read": None, "write": None, "pool": None},
@@ -55,7 +55,7 @@ def test_mock_transport_never_waits_so_a_sleeping_fake_is_not_stopped_by_the_tim
         return httpx.Response(200)
 
     client = httpx.Client(transport=httpx.MockTransport(slow), timeout=0.01)
-    assert client.get("http://rota.acme-hotels.test/").status_code == 200
+    assert client.get("https://rota.acme-hotels.test/").status_code == 200
 
 
 def test_an_error_raised_by_a_fake_reaches_the_caller_unchanged():
@@ -63,7 +63,7 @@ def test_an_error_raised_by_a_fake_reaches_the_caller_unchanged():
         raise httpx.ReadTimeout("fake", request=request)
 
     with pytest.raises(httpx.ReadTimeout):
-        httpx.Client(transport=httpx.MockTransport(fake)).get("http://rota.acme-hotels.test/")
+        httpx.Client(transport=httpx.MockTransport(fake)).get("https://rota.acme-hotels.test/")
 
 
 def test_the_two_families_of_httpx_errors():

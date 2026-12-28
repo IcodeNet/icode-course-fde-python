@@ -101,6 +101,21 @@ def test_find_job_gives_none_for_a_job_that_does_not_exist(url):
     assert with_session(url, lambda session: find_job(session, "job-0042")) is None
 
 
+@pytest.mark.parametrize(
+    "job_id",
+    [f"job-{2**63}", "job-" + "9" * 4301],
+    ids=["one-more-than-sqlite-stores", "too-long-for-int"],
+)
+def test_find_job_gives_none_for_a_number_too_large_for_sqlite(url, job_id):
+    # SQLite stores whole numbers up to 2**63 - 1, and int() refuses more than 4,300 digits.
+    add(url, LEAK)
+    try:
+        found = with_session(url, lambda session: find_job(session, job_id))
+    except (OverflowError, ValueError) as error:
+        pytest.fail(f"an id that names no job must give None, not {type(error).__name__}")
+    assert found is None
+
+
 def test_add_jobs_saves_every_job_or_none(url):
     # model_construct skips validation, as a bug in our own code might. The database's own rule refuses "panic", and
     # the two good reports in the same transaction are not saved either.

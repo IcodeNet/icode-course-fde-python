@@ -18,6 +18,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.12'
+          # The uv release the course pins, so `uv sync --locked` reads uv.lock as it was written.
+          version: '0.14.0'
       - name: Install exactly what uv.lock pins, and fail if it is out of date
         run: uv sync --locked
       - name: Lint and layout

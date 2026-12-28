@@ -10,6 +10,8 @@ A **fake** stands in for the other system inside the test. It answers like the r
 
 **Status codes.** Every web answer starts with a three-digit status code. The ones this step meets are 200 OK (the answer you asked for), 401 Unauthorized (no key or a key the system does not know), 403 Forbidden (a known key that may not do this), 404 Not Found, 500 Internal Server Error, 502 Bad Gateway (a system in front could not reach the one behind it) and 503 Service Unavailable (down or too busy for now). The codes from 500 up mean the other system has a problem of its own.
 
+**The address is HTTPS.** `rota_client` puts our key in the `Authorization` header of every request, so its address, `ROTA_URL`, starts with `https://`: over plain `http://` anyone on the network between us and the rota system could read the key. A test checks the scheme of every request the fake receives.
+
 **A client and its transport.** An `httpx.Client` builds each request: its address, its headers, its timeout. Then its **transport** sends it and brings back the response. The default transport uses the network. `httpx.MockTransport(handler)` is a transport that calls `handler(request)`, a function you write, and returns the `httpx.Response` that the function returns. Nothing leaves your program. The [httpx guide to transports](https://www.python-httpx.org/advanced/transports/) describes it.
 
 ```python
