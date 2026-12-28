@@ -7,8 +7,10 @@ the course's own tools. No test reaches the network.
 """
 
 import asyncio
-import importlib.metadata
+import importlib.util
+import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -139,6 +141,19 @@ def test_the_workflow_checks_out_the_code_and_installs_uv_from_pinned_actions():
         assert re.fullmatch(r"v\d+(\.\d+)*|[0-9a-f]{40}", pin), f"pin {action} to a release (@v7) or a commit"
 
 
+def uv_version():
+    """The version of the uv that runs these checks: the course's own (python -m uv), or, in the service's own
+    repository, the uv binary that `uv run` names in the UV variable, or the one on the PATH."""
+    if importlib.util.find_spec("uv") is not None:
+        command = [sys.executable, "-m", "uv"]
+    else:
+        found = os.environ.get("UV") or shutil.which("uv")
+        assert found, "install uv: the workflow and these checks need it"
+        command = [found]
+    answer = subprocess.run([*command, "--version"], capture_output=True, text=True, check=True, timeout=60)
+    return answer.stdout.split()[1]  # "uv 0.14.0 (...)"
+
+
 def test_the_workflow_installs_the_uv_release_the_course_installs():
     # Without a version, setup-uv installs the newest uv, which may read or rewrite uv.lock differently from the uv
     # that wrote it. The course installs one release of uv; the workflow names the same one.
@@ -148,7 +163,7 @@ def test_the_workflow_installs_the_uv_release_the_course_installs():
         for step in job.get("steps", [])
         if step.get("uses", "").startswith("astral-sh/setup-uv@")
     ]
-    pinned, installed = str((step.get("with") or {}).get("version", "")), importlib.metadata.version("uv")
+    pinned, installed = str((step.get("with") or {}).get("version", "")), uv_version()
     assert pinned == installed, f"give setup-uv `version: '{installed}'`, the uv the course installs"
 
 

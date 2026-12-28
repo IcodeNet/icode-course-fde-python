@@ -4,6 +4,7 @@ the same file, so these tests load step 5.2's copy, or the copy that GIVEN_ROTA 
 plants a bug in a copy and runs these tests on it). No test reaches the network or waits."""
 
 import asyncio
+import email.utils
 import importlib.util
 import os
 from datetime import UTC, date, datetime
@@ -188,14 +189,15 @@ def test_a_retry_after_date_with_a_year_too_large_for_a_date_is_no_usable_header
     now = datetime(2027, 1, 1, tzinfo=UTC)
 
     # Python 3.12's parser raises OverflowError for a year this large, and later ones raise ValueError. The stand-in
-    # raises OverflowError on every Python, so that the test checks the same thing everywhere.
-    def overflows(value):
+    # makes email.utils.parsedate_to_datetime raise OverflowError on every Python, however the code imports it: the
+    # function reads the date with email.utils._parsedate_tz, looked up each time it runs.
+    def overflows(data):
         raise OverflowError("Python int too large to convert to C long")
 
     huge = "Fri, 01 Jan 99999999999999999999999 00:00:00 GMT"
     for parser in (None, overflows):
         if parser is not None:
-            monkeypatch.setattr(rota, "parsedate_to_datetime", parser)
+            monkeypatch.setattr(email.utils, "_parsedate_tz", parser)
         try:
             seconds = rota.retry_after_seconds(huge, now)
         except OverflowError:

@@ -6,6 +6,7 @@ so that each wait is the longest that the back-off allows, and the test knows it
 """
 
 import asyncio
+import email.utils
 import random
 from datetime import UTC, date, datetime
 
@@ -13,7 +14,6 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-import main
 from main import (
     ATTEMPTS,
     DEADLINE,
@@ -162,14 +162,15 @@ def test_retry_after_seconds(value, seconds):
 
 def test_a_retry_after_date_with_a_year_too_large_for_a_date_is_none(monkeypatch):
     # Python 3.12's parser raises OverflowError for a year this large, and later ones raise ValueError. The stand-in
-    # raises OverflowError on every Python, so that the test checks the same thing everywhere.
-    def overflows(value):
+    # makes email.utils.parsedate_to_datetime raise OverflowError on every Python, however the code imports it: the
+    # function reads the date with email.utils._parsedate_tz, looked up each time it runs.
+    def overflows(data):
         raise OverflowError("Python int too large to convert to C long")
 
     huge = "Fri, 01 Jan 99999999999999999999999 00:00:00 GMT"
     for parser in (None, overflows):
         if parser is not None:
-            monkeypatch.setattr(main, "parsedate_to_datetime", parser)
+            monkeypatch.setattr(email.utils, "_parsedate_tz", parser)
         try:
             seconds = retry_after_seconds(huge, NEW_YEAR)
         except OverflowError:
