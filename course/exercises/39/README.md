@@ -77,7 +77,7 @@ explanation: >-
 - [Hypothesis: quick start](https://hypothesis.readthedocs.io/en/latest/quickstart.html)
 - [Hypothesis: strategies reference](https://hypothesis.readthedocs.io/en/latest/reference/strategies.html)
 - [coverage.py: branch coverage](https://coverage.readthedocs.io/en/latest/branch.html)
-- [pytest-cov](https://pytest-cov.readthedocs.io/)
+- [pytest-cov](https://pytest-cov.readthedocs.io/en/latest/)
 - [LangChain and LangGraph, lesson 13: Testing and evaluation](https://github.com/IcodeNet/langchain-langgraph-course/blob/main/course/exercises/13/README.md), which tests an agent with a fake model and evaluates the real one
 
 **Next:** Module 4 talks to other systems for real, on the rota client from step 3.2: step 4.1 starts with the four timeouts on every call, then async calls, a rate limit, retries and idempotency keys.

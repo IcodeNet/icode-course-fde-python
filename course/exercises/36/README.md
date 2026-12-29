@@ -8,7 +8,7 @@ Coverage is useful in one direction. A line that no test runs is a line that no 
 
 ## Theory
 
-**Measuring it.** [coverage.py](https://coverage.readthedocs.io/) records which lines run, and [pytest-cov](https://pytest-cov.readthedocs.io/) runs it around pytest. `--cov=main` measures `main.py`, `--cov-branch` adds branches, and `--cov-report=term-missing` prints a table with the lines that never ran. For the colleague's tests:
+**Measuring it.** [coverage.py](https://coverage.readthedocs.io/en/7.18.1/) records which lines run, and [pytest-cov](https://pytest-cov.readthedocs.io/en/latest/) runs it around pytest. `--cov=main` measures `main.py`, `--cov-branch` adds branches, and `--cov-report=term-missing` prints a table with the lines that never ran. For the colleague's tests:
 
 ```text
 Name      Stmts   Miss Branch BrPart  Cover   Missing
