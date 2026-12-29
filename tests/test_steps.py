@@ -11,6 +11,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 EXERCISES = ROOT / "course" / "exercises"
+# A module, course, step or project is never called "planned" or "coming soon" (the wording rule in AGENTS.md);
+# one pattern serves the module titles and the text check. The words are matched whole, so "Unplanned" passes.
+NOT_WRITTEN = re.compile(r"\b(planned|coming\s+soon)\b", re.IGNORECASE)
 HANDS_ON = sorted(path.name for path in EXERCISES.iterdir() if (path / "problem" / "test_main.py").exists())
 
 
@@ -23,6 +26,15 @@ def test_every_listed_step_that_is_not_a_recap_has_tests():
     listed = [step for module in course["modules"] for exercise in module["exercises"] for step in exercise["steps"]]
     recaps = [step for step in listed if json.loads((EXERCISES / step / "lab.json").read_text()).get("isRecap")]
     assert sorted(set(listed) - set(recaps)) == HANDS_ON
+
+
+def test_every_module_title_is_numbered_and_names_a_written_module():
+    course = json.loads((ROOT / "course" / "course.json").read_text(encoding="utf-8"))
+    for number, module in enumerate(course["modules"]):
+        steps = [step for exercise in module["exercises"] for step in exercise["steps"]]
+        assert module["title"].startswith(f"Module {number} · ")
+        # Only written modules are listed; a module not yet written is described in the course plan.
+        assert steps and not NOT_WRITTEN.search(module["title"]), module["title"]
 
 
 @pytest.mark.parametrize("step", HANDS_ON)
@@ -191,3 +203,25 @@ def test_each_steps_migrations_build_the_tables_its_models_describe(step, tmp_pa
         timeout=120,
     )
     assert result.returncode == 0, result.stderr
+
+
+def text_files():
+    for folder in ("course/exercises", "docs", "tests", "README.md", "AGENTS.md"):
+        base = ROOT / folder
+        for path in [base] if base.is_file() else base.rglob("*"):
+            if (
+                path.is_file()
+                and path.suffix in {".py", ".json", ".md", ".ini", ".toml"}
+                and "__pycache__" not in path.parts
+            ):
+                yield path
+
+
+def test_no_text_names_a_course_or_module_planned_or_coming_soon():
+    # The wording rule in AGENTS.md: never "planned" or "coming soon"; link the course, module or step instead.
+    # The root AGENTS.md and this file state the rule, so they are the only files that may hold the words.
+    exempt = {ROOT / "AGENTS.md", ROOT / "tests" / "test_steps.py"}
+    for path in text_files():
+        if path in exempt:
+            continue
+        assert not NOT_WRITTEN.search(path.read_text(encoding="utf-8")), path.relative_to(ROOT)
