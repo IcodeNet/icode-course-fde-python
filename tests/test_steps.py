@@ -25,6 +25,16 @@ def test_every_listed_step_that_is_not_a_recap_has_tests():
     assert sorted(set(listed) - set(recaps)) == HANDS_ON
 
 
+def test_every_module_title_is_numbered_and_names_a_written_module():
+    course = json.loads((ROOT / "course" / "course.json").read_text(encoding="utf-8"))
+    for number, module in enumerate(course["modules"]):
+        steps = [step for exercise in module["exercises"] for step in exercise["steps"]]
+        assert module["title"].startswith(f"Module {number} · ")
+        # Only written modules are listed; a module not yet written is described in the course plan.
+        title = module["title"].lower()
+        assert steps and "planned" not in title and "coming soon" not in title, module["title"]
+
+
 @pytest.mark.parametrize("step", HANDS_ON)
 def test_problem_and_solution_share_their_tests(step):
     for name in ("test_main.py", "pytest.ini"):
@@ -191,3 +201,25 @@ def test_each_steps_migrations_build_the_tables_its_models_describe(step, tmp_pa
         timeout=120,
     )
     assert result.returncode == 0, result.stderr
+
+
+def text_files():
+    for folder in ("course/exercises", "docs", "tests", "README.md", "AGENTS.md"):
+        base = ROOT / folder
+        for path in [base] if base.is_file() else base.rglob("*"):
+            if (
+                path.is_file()
+                and path.suffix in {".py", ".json", ".md", ".ini", ".toml"}
+                and "__pycache__" not in path.parts
+            ):
+                yield path
+
+
+def test_no_text_names_a_course_or_module_planned_or_coming_soon():
+    # The wording rule in AGENTS.md: never "planned" or "coming soon"; link the course, module or step instead.
+    # AGENTS.md itself states the rule, so it is the one file that may hold the words.
+    for path in text_files():
+        if path.name in {"AGENTS.md", "test_steps.py"}:
+            continue
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"\b(planned|coming soon)\b", text, re.IGNORECASE), path.relative_to(ROOT)
