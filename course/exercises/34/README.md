@@ -4,7 +4,7 @@
 
 Steps 3.1 and 3.2 test the cases you thought of. The cases that break code in production are usually the ones nobody thought of, and a table of examples cannot hold those, because you write every row yourself. Module 2's report model has such a case. Its rule for the issue, `min_length=3`, was written to mean "a few words that a person can read", and its tests try `"x"`, which is too short, and long text. Neither tries three characters that no one can see.
 
-A **property** is a rule that must hold for every input of some kind, such as "an issue that no one can see is refused, whatever it is" or "any request gets a job or a list of problems, never a crash". A **property-based test** states the rule once, and a library generates the inputs: hundreds of them, including empty text, very long text, control characters and letters from every alphabet. [Hypothesis](https://hypothesis.readthedocs.io/) is that library for Python. Run against step 2.2's model, the first property above fails at once:
+A **property** is a rule that must hold for every input of some kind, such as "an issue that no one can see is refused, whatever it is" or "any request gets a job or a list of problems, never a crash". A **property-based test** states the rule once, and a library generates the inputs: hundreds of them, including empty text, very long text, control characters and letters from every alphabet. [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) is that library for Python. Run against step 2.2's model, the first property above fails at once:
 
 ```text
 E       Failed: DID NOT RAISE ValidationError
