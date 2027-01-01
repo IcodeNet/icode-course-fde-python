@@ -26,7 +26,7 @@ A tool can then answer "every 503 Service Unavailable last night" or "requests t
 
 These rules cover the service's own lines, not the server's. When an unexpected error reaches uvicorn, uvicorn logs its full traceback, message included, through Python's `logging` module, outside structlog. That is what the team needs to fix the bug, and it is also why a log store is a place for private data to end up. Teams either send that error log only to a store with tight access, or configure the server's error logger to drop the message; this course does neither, so treat uvicorn's error lines as sensitive.
 
-**Liveness and readiness.** A platform that runs the service asks two questions every few seconds ([Kubernetes: liveness, readiness and startup probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/)):
+**Liveness and readiness.** A platform that runs the service asks two questions every few seconds ([Kubernetes: liveness, readiness and startup probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)):
 
 - **`GET /health`, liveness: is the process alive?** Always **200 OK** while it answers at all. When it stops answering, the platform restarts it. It checks nothing else on purpose: if a slow rota system made it fail, the platform would restart a healthy service over and over.
 - **`GET /ready`, readiness: may requests be sent here?** **200 OK** while `app.state.ready` is true, and **503 Service Unavailable** otherwise. A platform sends traffic only to copies of the service that are ready.

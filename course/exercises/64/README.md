@@ -20,7 +20,7 @@ This step gives a job **set statuses** with a list of the moves between them, re
 
 Every pair not in the table is refused, for everybody. Keeping the rules in one table, rather than in `if` statements spread through the code, means one place to read them, one place to change them, and a test that checks the table itself. The database keeps a CHECK rule on the status (step 6.1), so even a bug cannot store a fifth status.
 
-**Two refusals, two status codes.** `check_move` answers two questions in order ([RFC 9110: status codes](https://www.rfc-editor.org/rfc/rfc9110#section-15.5)):
+**Two refusals, two status codes.** `check_move` answers two questions in order ([RFC 9110: status codes](https://www.rfc-editor.org/info/rfc9110/)):
 
 1. **Does the move exist at all?** If not, `WrongMove`, which the endpoint answers with **409 Conflict**: the request is understood, and the job's current state does not allow it. The words name the two statuses, "a job that is reported cannot become done", which are the service's own values, never the caller's input.
 2. **May this role make it?** If not, `NotAllowed`, answered with **403 Forbidden**: "only the duty manager can make this move". 403 differs from step 5.2's **401 Unauthorized**: 401 means "who are you?", a missing or wrong key; 403 means "I know who you are, and you may not".
