@@ -14,7 +14,7 @@ A **setting** is a value that changes between the places the code runs, such as 
 
 ## Theory
 
-**A settings model.** [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) adds `BaseSettings`, a Pydantic model whose fields are read from the environment. Each field is a setting, with the type hints and rules of step 2.1, so a setting that is not valid is refused at start-up, with the field named. `env_prefix="ACME_"` in `model_config` reads the field `rota_api_key` from the variable `ACME_ROTA_API_KEY`. The names are not case-sensitive by default.
+**A settings model.** [pydantic-settings](https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/) adds `BaseSettings`, a Pydantic model whose fields are read from the environment. Each field is a setting, with the type hints and rules of step 2.1, so a setting that is not valid is refused at start-up, with the field named. `env_prefix="ACME_"` in `model_config` reads the field `rota_api_key` from the variable `ACME_ROTA_API_KEY`. The names are not case-sensitive by default.
 
 **A `.env` file for your own computer.** Setting variables by hand in each terminal is tiring, so `Settings(_env_file=".env")` also reads a file of `NAME=value` lines. The rules:
 
@@ -26,7 +26,7 @@ The course's repository tests check each of these three rules against the instal
 
 **Git never sees `.env`.** The step's `.gitignore` lists `.env` and `.env.*`, so git leaves those files out of every commit, and `!.env.example` brings one back in. `.env.example` lists every setting with no secret values, and is committed: a new member of the team copies it to `.env` and fills in their own key. The workshop's editor does not show files whose names start with a dot, so open these two in the terminal.
 
-**A secret that never prints.** A field of type `SecretStr` holds the key and hides it: `str()` gives `**********`, the settings' `repr` shows `SecretStr('**********')`, and `model_dump_json()` writes `"**********"`. The real value comes out only when the code asks for it by name, with `settings.rota_api_key.get_secret_value()`, at the one place that sends it to the rota system. A start-up line, a log entry or an error report that includes the settings cannot leak the key by accident. The [Pydantic types reference](https://docs.pydantic.dev/latest/api/types/) describes `SecretStr`.
+**A secret that never prints.** A field of type `SecretStr` holds the key and hides it: `str()` gives `**********`, the settings' `repr` shows `SecretStr('**********')`, and `model_dump_json()` writes `"**********"`. The real value comes out only when the code asks for it by name, with `settings.rota_api_key.get_secret_value()`, at the one place that sends it to the rota system. A start-up line, a log entry or an error report that includes the settings cannot leak the key by accident. The [Pydantic types reference](https://pydantic.dev/docs/validation/latest/api/pydantic/types/) describes `SecretStr`.
 
 **No default for a secret.** `rota_api_key: SecretStr = Field(min_length=1)` has no default, so the service cannot start without a key, and the key cannot be empty: `ACME_ROTA_API_KEY=` with nothing after it, as in `.env.example`, is refused too, with its own line: `ACME_ROTA_API_KEY is empty: put your key in .env`. A default key in the code is the same leak as the colleague's line.
 

@@ -6,7 +6,7 @@ Step 1.2 gives the project rules for the shape of its code. Ruff reads each line
 
 The night engineer's round at the Acme Riverside Hotel needs directions to each job: "Floor 2, garden wing: room 214". A colleague's `find_room` looks up a room by number, and `directions` uses what it returns. Their tests pass, because every test uses a room that exists. Tonight's list includes room 999, and one job whose urgency is misspelt `"urgnet"`. Room 999 crashes `directions` with `AttributeError: 'NoneType' object has no attribute 'floor'`, and the misspelt urgency goes into the list without a word.
 
-A **type hint** is a note in the code saying what kind of value a name holds: `number: str`, `-> Room | None`. Python itself ignores hints when it runs the code. [mypy](https://mypy.readthedocs.io/) reads them, and finds the places where the code and its hints disagree, before the code runs.
+A **type hint** is a note in the code saying what kind of value a name holds: `number: str`, `-> Room | None`. Python itself ignores hints when it runs the code. [mypy](https://mypy.readthedocs.io/en/stable/) reads them, and finds the places where the code and its hints disagree, before the code runs.
 
 ## Theory
 
